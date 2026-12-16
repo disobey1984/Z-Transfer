@@ -29,7 +29,7 @@ The app never uses mobile data. *(Deutsch: [weiter unten](#deutsch))*
 
 ## Which cameras?
 
-- **Tested:** Nikon Z50 II.
+- **Tested:** Nikon Z50 II – both connection modes: direct connection to the camera's Wi-Fi and through the home network (router), on a phone and on Android TV (Chromecast with Google TV).
 - **Should work, not tested yet:** all other Nikon Z cameras. According to Nikon's documentation for its
   Wireless Transmitter Utility, every Z model – from the Z6/Z7 to the Z6III, Zf and ZR – pairs with a computer
   over Wi-Fi the same way (network profile plus an authentication code shown on the camera). Z-Transfer uses
@@ -64,7 +64,8 @@ A camera profile remembers exactly one paired device; if you also use a PC with 
 
 ## Good to know
 
-- **Speed:** in direct mode the Z50 II only offers 2.4 GHz Wi-Fi (channels 1–11); about 3 MB/s were measured.
+- **Speed:** in direct mode the Z50 II only offers 2.4 GHz Wi-Fi (channels 1–11); about 3 MB/s were measured. Through the home network the camera can use 5 GHz – up to about 9 MB/s were measured there. So at home the router is the faster way.
+- **Videos on Android TV:** whether original videos (e.g. 4K H.265) play depends on the device's video chip. On a Chromecast with Google TV (HD) they did not play in the test; photos work.
 - **VPN apps** (e.g. RethinkDNS) can intercept the connection to the camera. Exclude Z-Transfer in your VPN (split tunneling) or pause the VPN; otherwise the app refuses to connect instead of risking a route over mobile data.
 - **Long transfers:** charge the camera or power it via USB-C. The camera's standby timer can end the connection.
 - **Other Nikon Z cameras:** see [Which cameras?](#which-cameras).
@@ -155,11 +156,13 @@ Not affiliated with or endorsed by Nikon. Nikon and Z50 II are trademarks of Nik
 eigenen Galerie – auch RAW (NEF), HEIF und MOV-Videos mit 24-Bit-PCM-Ton. Ohne Cloud, ohne Konto, ohne Werbung,
 und nie über mobile Daten. Die App gibt es in 11 Sprachen, mit hellem, dunklem oder echt schwarzem (OLED) Design.
 
-- **Kameras:** entwickelt und getestet mit der Nikon Z50 II. Theoretisch sollte die App mit allen Nikon-Z-Kameras funktionieren, denn laut Nikon koppeln alle Z-Modelle per WLAN auf dieselbe Weise (Profil und Authentifizierungscode). Mit anderen Modellen ist das aber noch nicht getestet. Bei älteren Modellen liegt der Menüpunkt im Systemmenü (englisch *Connect to PC*) statt im Netzwerkmenü. Erfahrungen gerne als [Issue](../../issues) melden.
+- **Kameras:** entwickelt und getestet mit der Nikon Z50 II – beide Verbindungsarten funktionieren: direkt mit dem WLAN der Kamera und über das Heimnetz (Router), am Handy und am Android TV (Chromecast mit Google TV). Theoretisch sollte die App mit allen Nikon-Z-Kameras funktionieren, denn laut Nikon koppeln alle Z-Modelle per WLAN auf dieselbe Weise (Profil und Authentifizierungscode). Mit anderen Modellen ist das aber noch nicht getestet. Bei älteren Modellen liegt der Menüpunkt im Systemmenü (englisch *Connect to PC*) statt im Netzwerkmenü. Erfahrungen gerne als [Issue](../../issues) melden.
 - **Installation:** die neueste APK unter [Releases](../../releases/latest) herunterladen und öffnen (Android 10 oder neuer). Updates automatisch über [Obtainium](https://github.com/ImranR98/Obtainium).
 - **Kamera einrichten:** MENU › Netzwerkmenü › *Verbinden mit dem Computer* › *Netzwerkeinstellungen* › *Profil erstellen* › *Direkte Verb. mit dem Computer*. Unter *Verbindungstyp* am besten *Camera Control* wählen. Handy mit dem Kamera-WLAN verbinden, in der App auf **Verbinden** tippen und beim ersten Mal den Code von der Kamera eingeben.
+- **Geschwindigkeit:** Direkt funkt die Z50 II nur auf 2,4 GHz, gemessen wurden etwa 3 MB/s. Über das Heimnetz kann sie 5 GHz nutzen – dort wurden bis zu etwa 9 MB/s gemessen. Zu Hause ist der Router also der schnellere Weg.
+- **Heimnetz statt Direktverbindung:** an der Kamera ein eigenes Profil fürs Router-WLAN anlegen (*Profil erstellen* › WLAN-Suche, Netz wählen, IP automatisch), *Verbindungstyp* auf *Camera Control*. In der App SSID und Kennwort leer lassen – sie findet die Kamera selbst; klappt das nicht, die IP-Adresse der Kamera unter *Einstellungen › Kamera-IP* eintragen. Jedes Profil merkt sich nur ein gekoppeltes Gerät: für Handy und Fernseher also je ein eigenes Profil.
 - **Übertragung:** läuft im Hintergrund weiter, setzt nach Abbrüchen fort und verbindet sich bei WLAN-Aussetzern bis zu etwa vier Minuten lang selbst neu. Gespeichert wird in `DCIM/<Kameramodell>`, z. B. `DCIM/Nikon Z50II`.
-- **Android TV:** mit der Fernbedienung steuerbar – die Pfeiltasten bewegen einen gelben Fokusrahmen, OK wählt aus. In der Bildansicht blättern links/rechts, OK zoomt; im Videoplayer pausiert OK, links/rechts springen 10 s. Am einfachsten verbindest du die Kamera dafür mit deinem Heim-WLAN (Kamera-Profil für den Router): Der Fernseher findet sie dort von selbst, egal ob er per WLAN oder Kabel im Netz hängt.
+- **Android TV:** mit der Fernbedienung steuerbar – die Pfeiltasten bewegen einen gelben Fokusrahmen, OK wählt aus. In der Bildansicht blättern links/rechts, OK zoomt; im Videoplayer pausiert OK, links/rechts springen 10 s. Am einfachsten verbindest du die Kamera dafür mit deinem Heim-WLAN (Kamera-Profil für den Router): Der Fernseher findet sie dort von selbst, egal ob er per WLAN oder Kabel im Netz hängt. Ob Originalvideos (z. B. 4K H.265) abspielen, hängt vom Videochip ab – auf einem Chromecast mit Google TV (HD) klappte das im Test nicht, Fotos schon.
 - **VPN:** Ein aktives VPN (z. B. RethinkDNS) muss Z-Transfer ausnehmen, sonst verbindet sich die App bewusst nicht.
 - **Entstehung:** Den Code hat Claude (ein KI-Modell von Anthropic) im Gespräch mit mir geschrieben; ich habe die Versionen mit meiner eigenen Kamera ausprobiert und Fehler zurückgemeldet.
 

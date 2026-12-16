@@ -5,6 +5,7 @@
 - **Connect through the home network:** with the default camera address the app now also looks for the camera in the network the device is already in (mDNS) – camera profile for the router's Wi-Fi instead of the direct connection. Works on phones and on Android TV (Wi-Fi or network cable). If no camera answers, a clear message says so instead of trying 192.168.1.1 through the router.
 - Android TV: *Settings* and *Guide* are plain buttons next to the tabs (no menu any more); the menu key of a remote opens the same choice. The action-bar overflow is hidden on TVs.
 - Android TV launcher banner: centred.
+- Documentation: both connection modes tested (direct and home network, phone and Android TV); up to about 9 MB/s through the home network on 5 GHz versus about 3 MB/s in direct mode (2.4 GHz). Original videos did not play on a Chromecast with Google TV (HD).
 
 ## 1.6.1 (versionCode 8) – 2026-12-16
 
