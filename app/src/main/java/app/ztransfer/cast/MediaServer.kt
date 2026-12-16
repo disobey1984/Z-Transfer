@@ -86,6 +86,19 @@ class MediaServer(bind: InetAddress) : Closeable {
     /** Withdraws everything published so far. */
     fun clear() = clearExcept(null)
 
+    /** Withdraws all but the [keep] most recently published files (the TV may fetch a picture again). */
+    fun trim(keep: Int) {
+        val ids = sources.keys.mapNotNull { it.toIntOrNull() }.sortedDescending()
+        for (id in ids.drop(keep)) {
+            val s = sources.remove(id.toString()) ?: continue
+            served.remove(id.toString())
+            try {
+                s.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     /** Withdraws everything published so far except [keepUrl]. */
     fun clearExcept(keepUrl: String?) {
         val keep = keepUrl?.let { idOf(it) }

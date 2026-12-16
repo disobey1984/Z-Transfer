@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.4 (versionCode 14) – 2026-12-16
+
+- **Streaming RAW: black TV screen after the first picture (1.8.2/1.8.3).** Pictures for the TV are decoded again the same way as in the picture view (BitmapFactory for the NEF preview), now at half resolution (about 2800 px for 20 MP) so they cannot run out of memory. The ImageDecoder path from 1.8.2 is gone.
+- The web server keeps the last three pictures available instead of only the current one, in case the TV fetches a picture again.
+
 ## 1.8.3 (versionCode 13) – 2026-12-16
 
 - **Viewer: a swipe skipped a picture now and then.** A fast swipe was recognised twice – once as a fling and once more when the finger was lifted after travelling far – so the viewer jumped two pictures. Each touch gesture now switches exactly one picture. Because the TV follows the viewer, this was also the cause of the "skipped pictures" when streaming.

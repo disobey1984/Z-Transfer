@@ -15,8 +15,8 @@ KOTLIN_HOME=${KOTLIN_HOME:-$HOME/kotlinc}
 ANDROID_JAR=${ANDROID_JAR:-$HOME/android-34.jar}
 DX=${DX:-$(command -v dalvik-exchange || command -v dx)}
 OUT="$ROOT/build"
-VERSION_CODE=13
-VERSION_NAME=1.8.3
+VERSION_CODE=14
+VERSION_NAME=1.8.4
 
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/gen"

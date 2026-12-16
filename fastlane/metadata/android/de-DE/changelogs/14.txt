@@ -1,0 +1,1 @@
+Fix: Beim Streamen von RAW-Bildern bleibt der Fernseher nach dem ersten Bild nicht mehr schwarz. Schnelles Wischen in der Bildansicht springt nicht mehr zwei Bilder weiter.

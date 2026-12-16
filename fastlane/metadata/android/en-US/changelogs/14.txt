@@ -1,0 +1,1 @@
+Fix: streaming RAW pictures no longer leaves the TV black after the first picture. A fast swipe in the picture view no longer jumps two pictures.
