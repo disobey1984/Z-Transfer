@@ -1,0 +1,22 @@
+Z-Transfer überträgt Fotos und Videos per WLAN von der Nikon Z50 II aufs Handy und zeigt sie in einer schnellen Galerie. Ohne Cloud, ohne Konto, ohne Werbung, ohne Tracker – und nie über mobile Daten.
+
+<b>Übertragung</b>
+<ul>
+<li>PTP/IP im Kameramodus „Verbinden mit dem Computer“: direkt mit der Kamera, über einen Router oder mit der Kamera im Hotspot des Handys</li>
+<li>Einmalige Kopplung mit dem Code, den die Kamera anzeigt</li>
+<li>Übertragungen laufen im Hintergrund weiter, setzen nach Abbrüchen fort und verbinden sich bei WLAN-Aussetzern selbst neu</li>
+<li>Verbindet sich nur über WLAN: Gibt es keinen Weg zur Kamera ohne mobile Daten, verbindet sich die App nicht</li>
+<li>Gespeichert wird in DCIM/&lt;Kameramodell&gt; (z. B. DCIM/Nikon Z50II), sichtbar auch in anderen Galerie-Apps</li>
+</ul>
+
+<b>Galerie</b>
+<ul>
+<li>JPEG, HEIF (.HIF), RAW (.NEF über die eingebettete Vorschau in voller Größe), MOV und MP4</li>
+<li>MOV-Videos mit 24-Bit-PCM-Ton spielt die App mit eigenem Tondecoder synchron ab</li>
+<li>Zoom bis 100 % und mehr zur Schärfekontrolle, Wischen, Aufnahmedaten, Teilen, Öffnen mit, Löschen</li>
+<li>Suche mit Filter-Seitenleiste: Dateiname, Typ, Datum, ISO, Blende, Belichtungszeit, Brennweite, Objektiv, Videolänge und mehr</li>
+</ul>
+
+Die App ist etwa 1 MB groß und nutzt außer der Kotlin-Standardbibliothek keine Bibliotheken. Sie spricht Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Japanisch, Chinesisch und Koreanisch und bietet helles, dunkles und echt schwarzes (OLED) Design.
+
+Entwickelt und getestet mit der Nikon Z50 II; andere Nikon-Z-Kameras mit „Verbinden mit dem Computer“ funktionieren möglicherweise auch. Der Code wurde mit Claude geschrieben, einem KI-Modell von Anthropic. Kein Angebot von Nikon.

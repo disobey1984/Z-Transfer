@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- camera body -->
+    <path android:fillColor="#F2F2F2"
+        android:pathData="M37,40 L44,40 L47,35 L61,35 L64,40 L71,40 Q77,40 77,46 L77,64 Q77,70 71,70 L37,70 Q31,70 31,64 L31,46 Q31,40 37,40 Z" />
+    <!-- lens -->
+    <path android:fillColor="#1C1C1E"
+        android:pathData="M54,43 A12,12 0 1,1 53.99,43 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFC400" android:strokeWidth="3"
+        android:pathData="M54,47.5 A7.5,7.5 0 1,1 53.99,47.5 Z" />
+    <!-- download badge -->
+    <path android:fillColor="#FFC400"
+        android:pathData="M70,60 A10,10 0 1,1 69.99,60 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#1C1C1E" android:strokeWidth="2.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M70,64.5 L70,75 M65.5,71 L70,75.5 L74.5,71" />
+</vector>

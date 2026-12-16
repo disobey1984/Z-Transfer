@@ -1,0 +1,17 @@
+# Build output
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+*.apk
+*.aab
+
+# Signing keys: NEVER commit these
+signing/
+*.keystore
+*.jks
+keystore.properties
+
+# Test output
+test/out/

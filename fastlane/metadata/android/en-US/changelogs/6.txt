@@ -1,0 +1,1 @@
+11 languages (follows the phone; selectable in the app on Android 13+). New pure-black OLED look plus light/dark choice. Downloads go to one folder per camera model (DCIM/Nikon Z50II stays the same). Includes 1.4: never over mobile data, automatic reconnect during transfers.

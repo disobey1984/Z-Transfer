@@ -1,0 +1,1 @@
+Nie über mobile Daten: Die App verbindet sich nur über WLAN oder den Hotspot des Handys (ein VPN muss die App ausnehmen). Automatische Neuverbindung, wenn das WLAN während einer Übertragung abreißt – die Übertragung macht beim letzten Byte weiter. Klare Meldung, wenn der Handyspeicher voll ist.

@@ -1,0 +1,33 @@
+# Changelog
+
+## 1.5 (versionCode 6) – 2026-12-16
+
+- **11 languages:** English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese (simplified), Korean. The app follows the phone's language; on Android 13+ it can also be chosen in the app settings (and in Android's per-app language settings). Dates and numbers are shown in the local format.
+- **Pure black (OLED):** new option in the settings. In addition the look can follow the system or be set to light or dark.
+- **One folder per camera:** downloads go to `DCIM/<camera model>`, named after the connected camera (`Nikon Z50II` stays `DCIM/Nikon Z50II`, so nothing moves). The gallery shows all camera folders.
+- Error texts from the protocol layer are now technical English; everything shown in the app comes from the translations.
+- Tests: translation check (`check_strings.py`), camera names (`NamesTest`).
+
+## 1.4 (versionCode 5) – 2026-12-16
+
+- **Never over mobile data:** the app only connects through the camera's Wi-Fi network or the phone's hotspot interface. Without such a route it shows a clear message instead of trying anyway. The earlier fallback for VPNs that block binding to Wi-Fi was removed for the same reason: exclude Z-Transfer in the VPN instead. The camera address must be an IP address (no name lookups that could leave over mobile data).
+- **Automatic reconnect:** if the Wi-Fi drops during a transfer, the app reconnects for up to about four minutes and continues at the last byte written. After a reconnect it checks that the camera still has the same file under the same number.
+- Clear error when the phone's storage is full; the remaining files are not attempted.
+- New tests: camera simulator with link drops (`ReconnectTest`), route rules (`RouteTest`); `test/run_tests.sh` runs everything.
+- The reconnect and the mobile-data lock were tested against the camera simulator; feedback from real-world use is welcome.
+
+## 1.3 (versionCode 4) – 2026-12
+
+- Search field and filter side panel in both tabs: file name, type, date range, shooting day, sort order; on the camera tab "only new" / "already transferred"; in the gallery ISO, aperture, shutter speed, focal length, lens, camera, orientation, video length and resolution. Shooting data is read once in the background and cached.
+
+## 1.2 (versionCode 3) – 2026-12
+
+- Larger transfer chunks (16 MiB) for higher throughput.
+
+## 1.1 (versionCode 2) – 2026-12
+
+- Hint and workaround when an always-on VPN blocks binding to the camera Wi-Fi (replaced in 1.4).
+
+## 1.0 (versionCode 1) – 2026-12
+
+- First version: PTP/IP transfer in the camera's "Connect to computer" mode with Nikon pairing, resumable downloads into `DCIM/Nikon Z50II`, gallery with zoom/swipe/info/share/delete, NEF preview, MOV playback with 24-bit PCM audio.

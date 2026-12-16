@@ -1,0 +1,22 @@
+Z-Transfer copies photos and videos from the Nikon Z50 II to your phone over Wi-Fi and shows them in a fast gallery. No cloud, no account, no ads, no trackers – and never over mobile data.
+
+<b>Transfer</b>
+<ul>
+<li>PTP/IP in the camera's "Connect to computer" mode: direct connection to the camera, through a router, or with the camera in the phone's hotspot</li>
+<li>One-time pairing with the code shown on the camera</li>
+<li>Transfers continue in the background, resume where they stopped and reconnect automatically when the Wi-Fi drops</li>
+<li>Only connects through Wi-Fi: if there is no route to the camera that avoids mobile data, the app does not connect</li>
+<li>Files are saved to DCIM/&lt;camera model&gt; (e.g. DCIM/Nikon Z50II) and appear in other gallery apps too</li>
+</ul>
+
+<b>Gallery</b>
+<ul>
+<li>JPEG, HEIF (.HIF), RAW (.NEF via the embedded full-size preview), MOV and MP4</li>
+<li>MOV videos with 24-bit PCM sound play with their own audio decoder, in sync with the picture</li>
+<li>Zoom to 100 % and beyond to check focus, swipe, shooting data, share, open with, delete</li>
+<li>Search and filter side panel: file name, type, date, ISO, aperture, shutter speed, focal length, lens, video length and more</li>
+</ul>
+
+The app is about 1 MB and uses no libraries besides the Kotlin standard library. It speaks English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese and Korean, and offers light, dark and pure-black (OLED) looks.
+
+Developed and tested with the Nikon Z50 II; other Nikon Z cameras with "Connect to computer" may work. The code was written with Claude, an AI model by Anthropic. Not affiliated with Nikon.
