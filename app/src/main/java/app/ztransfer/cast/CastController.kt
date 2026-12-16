@@ -2,6 +2,8 @@ package app.ztransfer.cast
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.graphics.Matrix
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -10,6 +12,7 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import app.ztransfer.camera.Kind
 import app.ztransfer.local.LocalItem
 import app.ztransfer.media.MovAudio
 import app.ztransfer.ui.Decoders
@@ -35,6 +38,11 @@ import javax.net.ssl.X509TrustManager
  * Blocking methods: call them on a worker thread.
  */
 class CastController(private val ctx: Context, private val listener: CastSession.Listener) {
+    companion object {
+        /** Long edge of pictures sent to the TV (4K). */
+        const val CAST_EDGE = 3840
+    }
+
     class Device(val name: String, val host: Inet4Address, val port: Int)
 
     private val cm = ctx.getSystemService(ConnectivityManager::class.java)
@@ -185,20 +193,72 @@ class CastController(private val ctx: Context, private val listener: CastSession
         return ssl
     }
 
-    /** Shows a picture on the TV (RAW and HEIF are converted to JPEG, at most 4K). */
-    fun showImage(item: LocalItem) {
-        val s = session ?: return
-        val srv = server ?: return
-        val full = Decoders.full(ctx, item, 3840) ?: throw IOException("cannot decode")
+    /**
+     * Shows a picture on the TV (RAW and HEIF are converted to JPEG, at most 4K; for a video its
+     * first frame). Pictures go out strictly one after another: this returns only when the TV has
+     * fetched the whole picture, so a slow picture can never overtake a newer one or be cut off.
+     * [wanted] is asked once more after the slow decoding: false (the user swiped on) skips sending.
+     * Returns true when the picture was sent.
+     */
+    fun showImage(item: LocalItem, wanted: () -> Boolean = { true }): Boolean {
+        val s = session ?: return false
+        val srv = server ?: return false
+        val bmp = castBitmap(item) ?: throw IOException("cannot decode")
         val bos = ByteArrayOutputStream(1 shl 20)
-        full.bitmap.compress(Bitmap.CompressFormat.JPEG, 90, bos)
-        try {
-            full.region?.recycle()
-        } catch (_: Exception) {
-        }
-        srv.clear()
+        bmp.compress(Bitmap.CompressFormat.JPEG, 90, bos)
+        bmp.recycle()
+        if (!wanted()) return false
         val url = srv.publish(MediaServer.ByteSource(bos.toByteArray(), "image/jpeg"), item.name.substringBeforeLast('.') + ".jpg")
         s.load(url, "image/jpeg", "BUFFERED", 4, item.name)
+        srv.awaitServed(url, 15000)
+        srv.clearExcept(url)
+        return true
+    }
+
+    /**
+     * The picture for the TV, at most [CAST_EDGE] pixels on the long side. Decoded straight to that
+     * size: the full 20+ MP picture (the NEF preview is full resolution) as a heap bitmap ran out
+     * of memory and the RAW picture was silently skipped on the TV.
+     */
+    private fun castBitmap(item: LocalItem): Bitmap? {
+        if (item.isVideo) return Decoders.videoFrame(ctx, item.uri, CAST_EDGE)
+        if (item.kind == Kind.RAW) {
+            val p = Decoders.nefPreview(ctx, item.uri, 0)
+            if (p != null) {
+                val b = scaled(ImageDecoder.createSource(ByteBuffer.wrap(p.bytes)))
+                if (b != null) return rotated(b, p.rotation)
+            }
+        }
+        scaled(ImageDecoder.createSource(ctx.contentResolver, item.uri))?.let { return it }
+        // last resort (e.g. HEIF without a system decoder): whatever the viewer can show
+        return Decoders.full(ctx, item, CAST_EDGE)?.let { f ->
+            try {
+                f.region?.recycle()
+            } catch (_: Throwable) {
+            }
+            f.bitmap
+        }
+    }
+
+    private fun scaled(src: ImageDecoder.Source): Bitmap? = try {
+        ImageDecoder.decodeBitmap(src) { dec, info, _ ->
+            val w = info.size.width
+            val h = info.size.height
+            val f = minOf(1.0, CAST_EDGE.toDouble() / maxOf(w, h, 1))
+            dec.setTargetSize(maxOf(1, (w * f).toInt()), maxOf(1, (h * f).toInt()))
+            dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun rotated(b: Bitmap, deg: Int): Bitmap {
+        if (deg == 0) return b
+        val m = Matrix()
+        m.postRotate(deg.toFloat())
+        val r = Bitmap.createBitmap(b, 0, 0, b.width, b.height, m, true)
+        if (r !== b) b.recycle()
+        return r
     }
 
     /**

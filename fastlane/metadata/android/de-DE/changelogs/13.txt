@@ -1,0 +1,1 @@
+Fix: Schnelles Wischen in der Bildansicht ist manchmal zwei Bilder weitergesprungen (beim Streamen auch auf dem Fernseher). RAW-Bilder für den Fernseher brauchen weniger Speicher.

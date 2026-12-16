@@ -56,6 +56,7 @@ class ViewerActivity : Activity() {
     // ---- streaming to a TV ----
     private var cast: CastController? = null
     private val castExec = Executors.newSingleThreadExecutor()
+    @Volatile
     private var castToken = 0
     private lateinit var castBar: LinearLayout
     private lateinit var castLabel: TextView
@@ -296,7 +297,8 @@ class ViewerActivity : Activity() {
         noteText.visibility = View.GONE
         playBtn.visibility = if (item.isVideo) View.VISIBLE else View.GONE
         photo.zoomEnabled = !item.isVideo
-        if (cast?.isActive == true && !item.isVideo) castCurrent()
+        // every picture follows on the TV, a video shows its first frame until it is played
+        if (cast?.isActive == true) castCurrent(play = false)
         // placeholder: grid thumbnail
         val thumb = app.images.cached(app.images.localKey(item))
         if (thumb != null) {
@@ -363,7 +365,7 @@ class ViewerActivity : Activity() {
     private fun playCurrent() {
         val item = current
         if (cast?.isActive == true) {
-            castCurrent()
+            castCurrent(play = true)
             return
         }
         startActivity(Intent(this, PlayerActivity::class.java).setData(item.uri).putExtra("name", item.name))
@@ -497,7 +499,7 @@ class ViewerActivity : Activity() {
                     castPlayPause.visibility = View.GONE
                     if (!barsVisible) toggleBars()
                     note("")
-                    if (token == castToken) castCurrent()
+                    if (token == castToken) castCurrent(play = true)
                 }
             } catch (e: Exception) {
                 c.dropped()
@@ -506,8 +508,12 @@ class ViewerActivity : Activity() {
         }
     }
 
-    /** Sends the current picture (or video) to the TV; quick swiping only sends the last one. */
-    private fun castCurrent() {
+    /**
+     * Sends the current picture to the TV, or plays the current video there ([play]).
+     * Quick swiping only sends the last one: the worker skips everything the user has swiped past,
+     * also after the (slow) decoding, and sends pictures strictly in order.
+     */
+    private fun castCurrent(play: Boolean) {
         val c = cast ?: return
         val item = current
         val token = ++castToken
@@ -516,7 +522,7 @@ class ViewerActivity : Activity() {
         castExec.execute {
             if (token != castToken || !c.isActive) return@execute
             try {
-                if (item.isVideo) {
+                if (item.isVideo && play) {
                     val silent = c.playVideo(item)
                     App.main.post {
                         if (token != castToken) return@post
@@ -526,14 +532,16 @@ class ViewerActivity : Activity() {
                         note(if (silent) getString(R.string.cast_no_sound) else "")
                     }
                 } else {
-                    c.showImage(item)
-                    App.main.post { if (token == castToken) note("") }
+                    c.showImage(item) { token == castToken }
+                    App.main.post {
+                        if (token == castToken) note(if (item.isVideo) getString(R.string.video_tap_play, Fmt.duration(item.durationMs)) else "")
+                    }
                 }
             } catch (e: CastSession.CastException) {
                 App.main.post {
-                    if (token == castToken) note(if (item.isVideo) getString(R.string.cast_unsupported) else getString(R.string.cast_failed, e.message ?: ""))
+                    if (token == castToken) note(if (item.isVideo && play) getString(R.string.cast_unsupported) else getString(R.string.cast_failed, e.message ?: ""))
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 App.main.post { if (token == castToken) note(getString(R.string.cast_failed, e.message ?: e.javaClass.simpleName)) }
             }
         }

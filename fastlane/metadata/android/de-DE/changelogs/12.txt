@@ -1,0 +1,1 @@
+Streaming-Fix: RAW-Bilder (NEF) werden auf dem Fernseher nicht mehr ausgelassen. Bilder für den Fernseher werden schneller und kleiner vorbereitet.

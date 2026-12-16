@@ -1,0 +1,1 @@
+Streaming-Fix: Bilder erscheinen auf dem Fernseher in derselben Reihenfolge wie auf dem Handy, keins wird ausgelassen. Ein Video zeigt auf dem Fernseher sein erstes Bild, bis du es abspielst.

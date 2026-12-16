@@ -1,0 +1,1 @@
+Fix: a fast swipe in the picture view sometimes jumped two pictures (also on the TV while streaming). RAW pictures for the TV are prepared with less memory.

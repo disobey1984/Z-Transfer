@@ -9,6 +9,8 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -41,6 +43,7 @@ class MediaServer(bind: InetAddress) : Closeable {
     private val token: String
     private val sources = ConcurrentHashMap<String, Source>()
     private val ids = AtomicInteger(1)
+    private val served = ConcurrentHashMap<String, CountDownLatch>()
 
     @Volatile
     private var closed = false
@@ -59,18 +62,41 @@ class MediaServer(bind: InetAddress) : Closeable {
     /** Makes [src] available and returns its URL. */
     fun publish(src: Source, fileName: String = "media"): String {
         val id = ids.getAndIncrement().toString()
+        served[id] = CountDownLatch(1)
         sources[id] = src
         val safe = fileName.filter { it.isLetterOrDigit() || it == '.' || it == '_' || it == '-' }.ifEmpty { "media" }
         return "http://$host:$port/$token/$id/$safe"
     }
 
+    private fun idOf(url: String): String? = url.substringAfter("/$token/", "").substringBefore('/').ifEmpty { null }
+
+    /**
+     * Waits until the TV has fetched [url] completely (last byte sent). True when it did within
+     * [timeoutMs]. Used to send pictures strictly one after another, so none overtakes another.
+     */
+    fun awaitServed(url: String, timeoutMs: Long): Boolean {
+        val latch = idOf(url)?.let { served[it] } ?: return false
+        return try {
+            latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            false
+        }
+    }
+
     /** Withdraws everything published so far. */
-    fun clear() {
-        val old = ArrayList(sources.values)
-        sources.clear()
-        for (s in old) try {
-            s.close()
-        } catch (_: Exception) {
+    fun clear() = clearExcept(null)
+
+    /** Withdraws everything published so far except [keepUrl]. */
+    fun clearExcept(keepUrl: String?) {
+        val keep = keepUrl?.let { idOf(it) }
+        for (id in ArrayList(sources.keys)) {
+            if (id == keep) continue
+            val s = sources.remove(id) ?: continue
+            served.remove(id)
+            try {
+                s.close()
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -116,14 +142,15 @@ class MediaServer(bind: InetAddress) : Closeable {
                     val c = l.indexOf(':')
                     if (c > 0 && l.substring(0, c).trim().equals("Range", true)) range = l.substring(c + 1).trim()
                 }
-                serve(out, src, range, method == "HEAD")
+                if (serve(out, src, range, method == "HEAD")) served[seg[1]]?.countDown()
             }
         } catch (_: Exception) {
             // the TV closes connections early when it has enough data – normal
         }
     }
 
-    private fun serve(out: OutputStream, src: Source, range: String?, headOnly: Boolean) {
+    /** Sends the (partial) content; true when the file's last byte went out. */
+    private fun serve(out: OutputStream, src: Source, range: String?, headOnly: Boolean): Boolean {
         val total = src.length
         var start = 0L
         var end = total - 1
@@ -147,7 +174,7 @@ class MediaServer(bind: InetAddress) : Closeable {
         if (partial && (start >= total || start > end)) {
             write(out, "HTTP/1.1 416 Range Not Satisfiable\r\nContent-Range: bytes */$total\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
             out.flush()
-            return
+            return false
         }
         val len = if (total == 0L) 0 else end - start + 1
         val sb = StringBuilder()
@@ -157,19 +184,22 @@ class MediaServer(bind: InetAddress) : Closeable {
         if (partial) sb.append("Content-Range: bytes ").append(start).append('-').append(end).append('/').append(total).append("\r\n")
         sb.append("Accept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
         write(out, sb.toString())
-        if (!headOnly) {
-            val buf = ByteArray(65536)
-            var pos = start
-            var left = len
-            while (left > 0) {
-                val n = src.read(pos, buf, 0, minOf(buf.size.toLong(), left).toInt())
-                if (n <= 0) break
-                out.write(buf, 0, n)
-                pos += n
-                left -= n
-            }
+        if (headOnly) {
+            out.flush()
+            return false
+        }
+        val buf = ByteArray(65536)
+        var pos = start
+        var left = len
+        while (left > 0) {
+            val n = src.read(pos, buf, 0, minOf(buf.size.toLong(), left).toInt())
+            if (n <= 0) break
+            out.write(buf, 0, n)
+            pos += n
+            left -= n
         }
         out.flush()
+        return left == 0L && end == total - 1
     }
 
     private fun status(out: OutputStream, code: Int, text: String) {

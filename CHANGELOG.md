@@ -1,11 +1,26 @@
 # Changelog
 
+## 1.8.3 (versionCode 13) – 2026-12-16
+
+- **Viewer: a swipe skipped a picture now and then.** A fast swipe was recognised twice – once as a fling and once more when the finger was lifted after travelling far – so the viewer jumped two pictures. Each touch gesture now switches exactly one picture. Because the TV follows the viewer, this was also the cause of the "skipped pictures" when streaming.
+
+## 1.8.2 (versionCode 12) – 2026-12-16
+
+- **Streaming: RAW pictures are no longer skipped.** The NEF preview is full resolution (20+ MP); it was decoded at full size into memory for casting, which could run out of memory, and the picture silently never reached the TV. Pictures for the TV are now decoded straight to at most 3840 px (also smaller and faster to send for JPEG/HEIF). Any failure now shows a message instead of being silent.
+
+## 1.8.1 (versionCode 11) – 2026-12-16
+
+- **Streaming: pictures stay in order.** Each picture is sent only after the TV has fetched the previous one completely, and pictures the user has already swiped past are dropped after decoding instead of being sent late. Before, a slow picture (RAW/HEIF conversion, slow Wi-Fi) could overtake a newer one or be cut off, so the TV skipped pictures or showed them in the wrong order.
+- While streaming, a video now shows its first frame on the TV when it is reached in the viewer; *Play* starts it on the TV as before. Before, the TV kept showing the previous picture.
+- Test: pictures are only reported as delivered once the TV has fetched them completely; older pictures are withdrawn afterwards.
+- Field report: original MOV files played when cast to a 4K Android TV (very high bit rates, e.g. 600 MB for 15 s, push the Wi-Fi to its limit).
+
 ## 1.8 (versionCode 10) – 2026-12-16
 
 - **Stream to a TV:** *Cast* in the picture view shows the current picture or video on a Chromecast / Google TV in the same Wi-Fi. Own Cast v2 implementation (TLS, protobuf framing, Default Media Receiver) – no Google libraries. Pictures (RAW/HEIF too) are sent as JPEG up to 4K; videos are served with Range support for seeking. If a MOV with PCM sound does not play, it is sent again without its sound track and the app says so.
 - Everything is bound to the Wi-Fi: device search, the connection to the TV and the small web server the TV loads from (only on the Wi-Fi address, random path). Nothing goes over mobile data.
 - New test: Cast session against a simulated receiver (launch, picture, video, fallback, pause/play, heartbeat, Range requests, stop).
-- Not tested on a real Chromecast yet.
+- Tested on a Chromecast with Google TV (HD).
 
 ## 1.7 (versionCode 9) – 2026-12-16
 

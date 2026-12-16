@@ -169,8 +169,11 @@ class PhotoView(ctx: Context) : View(ctx) {
         scaleDetector.onTouchEvent(ev)
         gestures.onTouchEvent(ev)
         val act = ev.actionMasked
+        if (act == MotionEvent.ACTION_DOWN) swipedThisGesture = false
         if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-            if (dragX != 0f) {
+            // A fling has already switched the picture for this gesture: do not switch a second time
+            // because the finger also travelled far (that skipped a picture on fast swipes).
+            if (dragX != 0f && !swipedThisGesture) {
                 if (abs(dragX) > width * 0.22f) swipe(if (dragX < 0) 1 else -1) else animateDragBack()
             }
             scheduleTile()
@@ -178,7 +181,12 @@ class PhotoView(ctx: Context) : View(ctx) {
         return true
     }
 
+    /** True once this touch gesture has switched the picture (exactly one switch per swipe). */
+    private var swipedThisGesture = false
+
     private fun swipe(dir: Int) {
+        if (swipedThisGesture) return
+        swipedThisGesture = true
         val cb = onSwipe
         if (cb == null) {
             animateDragBack(); return

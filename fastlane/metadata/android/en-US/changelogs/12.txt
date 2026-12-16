@@ -1,0 +1,1 @@
+Streaming fix: RAW (NEF) pictures are no longer skipped on the TV. Pictures for the TV are prepared faster and smaller.

@@ -1,0 +1,1 @@
+Streaming fix: pictures now appear on the TV in the same order as on the phone, none are skipped. A video shows its first frame on the TV until you play it.

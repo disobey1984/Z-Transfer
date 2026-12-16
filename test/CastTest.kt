@@ -71,6 +71,18 @@ fun main(args: Array<String>) {
 
     session.load(server.publish(MediaServer.ByteSource(img, "image/jpeg"), "DSC_0001.jpg"), "image/jpeg", "BUFFERED", 4, "DSC_0001 \"ä\"")
     castCheck(session.mediaSessionId == 1, "picture loaded (media session 1)")
+    // 1.8.1: pictures go out strictly one after another
+    val unfetched = server.publish(MediaServer.ByteSource(img, "image/jpeg"), "never.jpg")
+    castCheck(!server.awaitServed(unfetched, 300), "a picture the TV has not fetched is not reported as delivered")
+    val urls = ArrayList<String>()
+    for (i in 2..4) {
+        val u = server.publish(MediaServer.ByteSource(img.copyOf(img.size + i), "image/jpeg"), "DSC_000$i.jpg")
+        urls.add(u)
+        session.load(u, "image/jpeg", "BUFFERED", 4, "DSC_000$i")
+        castCheck(server.awaitServed(u, 5000), "picture $i fetched completely before the next one is sent")
+        server.clearExcept(u)
+    }
+    castCheck(!server.awaitServed(urls[0], 50), "older pictures are withdrawn after the next one arrived")
 
     val fb1 = session.loadVideo(server.publish(MediaServer.ByteSource(vid, "video/mp4")), null, "video/mp4", "clip")
     castCheck(!fb1, "playable video plays without fallback")
@@ -87,6 +99,7 @@ fun main(args: Array<String>) {
     }
     castCheck(threw, "unplayable video without fallback is reported")
 
+    val lastSession = session.mediaSessionId
     session.pause()
     Thread.sleep(400)
     castCheck(states.contains("PAUSED"), "pause reaches the TV")
@@ -105,7 +118,7 @@ fun main(args: Array<String>) {
     castCheck(l2[4] == castMd5(vid) && l2[2] == "BUFFERED", "TV received the video intact")
     castCheck(lines.count { it.startsWith("LOAD pcm-clip|") } == 2 && lines.any { it.startsWith("LOAD pcm-clip|") && it.contains(castMd5(silent)) },
         "fallback video was fetched by the TV")
-    castCheck(lines.contains("PAUSE 5") && lines.contains("PLAY 5"), "pause/play use the current media session")
+    castCheck(lines.contains("PAUSE $lastSession") && lines.contains("PLAY $lastSession"), "pause/play use the current media session")
     castCheck(lines.any { it.startsWith("PONG from sender") }, "answers the TV's heartbeat")
     castCheck(lines.any { it.startsWith("PING from sender") }, "sends its own heartbeat")
     castCheck(lines.contains("STOP sess-7"), "stop closes the receiver app")
