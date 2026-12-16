@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -119,6 +120,11 @@ class ViewerActivity : Activity() {
 
         photo.onTap = { toggleBars() }
         photo.onSwipe = { dir -> go(dir) }
+        // remote control: the photo holds the focus, arrows switch pictures
+        photo.isFocusable = true
+        Tv.noRing(photo)
+        Tv.attachFocusRing(window)
+        photo.requestFocus()
         show(0)
     }
 
@@ -152,6 +158,87 @@ class ViewerActivity : Activity() {
     }
 
     private val current: LocalItem get() = list[index]
+
+    /**
+     * Remote control. On the picture: left/right = previous/next (or move around when zoomed),
+     * OK = zoom (videos: play), up/down = buttons. On the buttons the arrows move between them;
+     * leaving the bars returns to the picture. Back = zoom out, then close.
+     */
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        if (e.action != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e)
+        val focus = currentFocus
+        val onPhoto = focus == null || focus === photo
+        val k = e.keyCode
+        when (k) {
+            KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_PAGE_DOWN -> {
+                go(1); return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_PAGE_UP -> {
+                go(-1); return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                if (current.isVideo && e.repeatCount == 0) playCurrent()
+                return true
+            }
+        }
+        if (onPhoto) {
+            when (k) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    val dir = if (k == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1
+                    if (photo.isZoomed) photo.panStep(dir.toFloat(), 0f)
+                    else if (e.repeatCount % 3 == 0) go(dir)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    val dir = if (k == KeyEvent.KEYCODE_DPAD_DOWN) 1 else -1
+                    if (photo.isZoomed) {
+                        photo.panStep(0f, dir.toFloat()); return true
+                    }
+                    if (!barsVisible) toggleBars()
+                    val target: View? = if (dir > 0) bottomBar.findFocus() ?: firstFocusable(bottomBar) else firstFocusable(topBar)
+                    target?.requestFocus()
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    if (e.repeatCount == 0) {
+                        if (current.isVideo) playCurrent() else photo.toggleZoomCenter()
+                    }
+                    return true
+                }
+            }
+        } else if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            // leaving the top or bottom bar goes back to the picture
+            val dir = if (k == KeyEvent.KEYCODE_DPAD_UP) View.FOCUS_UP else View.FOCUS_DOWN
+            val next = focus?.focusSearch(dir)
+            val jumps = (isIn(focus, bottomBar) && isIn(next, topBar)) || (isIn(focus, topBar) && isIn(next, bottomBar))
+            if (next == null || next === playBtn || jumps) {
+                photo.requestFocus()
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(e)
+    }
+
+    private fun isIn(v: View?, parent: View): Boolean {
+        var p: Any? = v
+        while (p is View) {
+            if (p === parent) return true
+            p = p.parent
+        }
+        return false
+    }
+
+    private fun firstFocusable(group: View): View? {
+        val l = ArrayList<View>()
+        group.addFocusables(l, View.FOCUS_DOWN)
+        return l.firstOrNull()
+    }
+
+    @Deprecated("still the simplest way for a framework Activity")
+    override fun onBackPressed() {
+        if (::photo.isInitialized && photo.isZoomed) photo.resetZoom()
+        else super.onBackPressed()
+    }
 
     private fun go(dir: Int) {
         val ni = index + dir
@@ -224,6 +311,7 @@ class ViewerActivity : Activity() {
         val v = if (barsVisible) View.VISIBLE else View.GONE
         topBar.visibility = v
         bottomBar.visibility = v
+        if (!barsVisible) photo.requestFocus()
         if (Build.VERSION.SDK_INT >= 30) {
             val c = window.insetsController
             if (c != null) {

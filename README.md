@@ -24,6 +24,7 @@ The app never uses mobile data. *(Deutsch: [weiter unten](#deutsch))*
 - Files are saved to `DCIM/<camera model>` (e.g. `DCIM/Nikon Z50II`), one folder per camera, so other gallery apps (e.g. Google Photos) see them too.
 - **Languages:** English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese (simplified) and Korean. The app follows the phone's language; on Android 13+ you can also pick one in the app settings.
 - **Light, dark or pure black:** follow the system or choose light/dark; the optional pure-black (OLED) look uses black surfaces with thin outlines instead of gray.
+- **Android TV:** works with the remote control – arrows move a highlighted focus ring, OK selects. In the viewer left/right switch pictures and OK zooms; in the video player OK pauses and left/right jump 10 s. Shows up in the TV launcher.
 - **Tiny and private:** about 1 MB, no libraries besides the Kotlin standard library, no ads, no trackers, no analytics, no server.
 
 ## Which cameras?
@@ -156,6 +157,7 @@ und nie über mobile Daten. Die App gibt es in 11 Sprachen, mit hellem, dunklem 
 - **Installation:** die neueste APK unter [Releases](../../releases/latest) herunterladen und öffnen (Android 10 oder neuer). Updates automatisch über [Obtainium](https://github.com/ImranR98/Obtainium).
 - **Kamera einrichten:** MENU › Netzwerkmenü › *Verbinden mit dem Computer* › *Netzwerkeinstellungen* › *Profil erstellen* › *Direkte Verb. mit dem Computer*. Unter *Verbindungstyp* am besten *Camera Control* wählen. Handy mit dem Kamera-WLAN verbinden, in der App auf **Verbinden** tippen und beim ersten Mal den Code von der Kamera eingeben.
 - **Übertragung:** läuft im Hintergrund weiter, setzt nach Abbrüchen fort und verbindet sich bei WLAN-Aussetzern bis zu etwa vier Minuten lang selbst neu. Gespeichert wird in `DCIM/<Kameramodell>`, z. B. `DCIM/Nikon Z50II`.
+- **Android TV:** mit der Fernbedienung steuerbar – die Pfeiltasten bewegen einen gelben Fokusrahmen, OK wählt aus. In der Bildansicht blättern links/rechts, OK zoomt; im Videoplayer pausiert OK, links/rechts springen 10 s.
 - **VPN:** Ein aktives VPN (z. B. RethinkDNS) muss Z-Transfer ausnehmen, sonst verbindet sich die App bewusst nicht.
 - **Entstehung:** Den Code hat Claude (ein KI-Modell von Anthropic) im Gespräch mit mir geschrieben; ich habe die Versionen mit meiner eigenen Kamera ausprobiert und Fehler zurückgemeldet.
 

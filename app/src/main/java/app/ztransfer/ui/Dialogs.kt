@@ -38,6 +38,7 @@ object Dialogs {
     private fun show(d: AlertDialog, pal: Palette): AlertDialog {
         Themes.style(d, pal)
         d.show()
+        d.window?.let { Tv.attachFocusRing(it) }
         return d
     }
 

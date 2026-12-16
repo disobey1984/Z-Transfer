@@ -186,6 +186,30 @@ class PhotoView(ctx: Context) : View(ctx) {
         cb(dir)
     }
 
+    // ---------------- remote control ----------------
+
+    /** OK on the remote: zoom into the middle / back to fit. */
+    fun toggleZoomCenter() {
+        if (!zoomEnabled || base == null || width == 0) return
+        if (isZoomed) animateTo(fitScale, width / 2f, height / 2f)
+        else animateTo(maxOf(fitScale * 2.5f, minOf(1f, maxScale)), width / 2f, height / 2f)
+    }
+
+    fun resetZoom() {
+        if (isZoomed) animateTo(fitScale, width / 2f, height / 2f)
+    }
+
+    /** Arrow keys while zoomed: move the visible part by a fraction of the screen (-1..1). */
+    fun panStep(fx: Float, fy: Float) {
+        if (!isZoomed) return
+        animator?.cancel()
+        tx -= fx * width * 0.2f
+        ty -= fy * height * 0.2f
+        clamp()
+        invalidate()
+        scheduleTile()
+    }
+
     /** Called by the activity when there is no next/previous item. */
     fun animateDragBack() {
         val start = dragX

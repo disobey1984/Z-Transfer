@@ -75,6 +75,8 @@ class SidePanel(private val a: Activity, private val pal: Palette) : FrameLayout
 
     var isOpen = false
         private set
+    private var focusBefore: View? = null
+    private val closeBtn: TextView
 
     private val slop = ViewConfiguration.get(a).scaledTouchSlop
     private var downX = 0f
@@ -86,12 +88,14 @@ class SidePanel(private val a: Activity, private val pal: Palette) : FrameLayout
         scrim.setBackgroundColor(0x99000000.toInt())
         scrim.alpha = 0f
         scrim.setOnClickListener { close() }
+        scrim.isFocusable = false
         addView(scrim, LayoutParams(MATCH, MATCH))
 
         panel.orientation = LinearLayout.VERTICAL
         panel.background = a.cardBg(pal, 0f)
         panel.elevation = a.dpf(16f)
         panel.isClickable = true
+        panel.isFocusable = false
 
         val header = a.hbox()
         header.setPadding(a.dp(20f), a.dp(14f), a.dp(8f), a.dp(10f))
@@ -105,6 +109,7 @@ class SidePanel(private val a: Activity, private val pal: Palette) : FrameLayout
         close.gravity = Gravity.CENTER
         close.background = rippleBg(0x00000000, a.dpf(20f))
         close.setOnClickListener { close() }
+        closeBtn = close
         header.addView(close, lp(a.dp(44f), a.dp(44f)))
         panel.addView(header, lp(MATCH, WRAP))
         val line = View(a)
@@ -149,12 +154,35 @@ class SidePanel(private val a: Activity, private val pal: Palette) : FrameLayout
         scrim.alpha = 0f
         panel.animate().translationX(0f).setDuration(220).start()
         scrim.animate().alpha(1f).setDuration(220).start()
+        // remote control: move the focus into the panel
+        if (!isInTouchMode) {
+            focusBefore = a.currentFocus
+            post { if (!body.requestFocus(View.FOCUS_DOWN)) closeBtn.requestFocus() }
+        }
+    }
+
+    /** While open, D-pad focus stays inside the panel. */
+    override fun focusSearch(focused: View?, direction: Int): View? {
+        val next = super.focusSearch(focused, direction)
+        if (isOpen && (next == null || !isInside(next))) return focused
+        return next
+    }
+
+    private fun isInside(v: View): Boolean {
+        var p: Any? = v
+        while (p is View) {
+            if (p === panel) return true
+            p = p.parent
+        }
+        return false
     }
 
     fun close() {
         if (!isOpen) return
         isOpen = false
         hideKeyboard()
+        focusBefore?.let { if (it.isShown) it.requestFocus() }
+        focusBefore = null
         val w = panel.width.toFloat().takeIf { it > 0 } ?: panel.layoutParams.width.toFloat()
         scrim.animate().alpha(0f).setDuration(200).start()
         panel.animate().translationX(w).setDuration(200).withEndAction {

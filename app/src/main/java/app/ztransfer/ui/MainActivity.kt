@@ -52,9 +52,13 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
         val frame = FrameLayout(this)
         val root = vbox()
         root.setBackgroundColor(pal.bg)
-        // take the initial focus so the search fields don't grab it
-        root.isFocusable = true
-        root.isFocusableInTouchMode = true
+        val tv = Tv.isTv(this)
+        if (!tv) {
+            // take the initial focus so the search fields don't grab it
+            root.isFocusable = true
+            root.isFocusableInTouchMode = true
+        }
+        Tv.noRing(root)
         side = SidePanel(this, pal)
         val tabs = hbox()
         tabs.setPadding(dp(12f), dp(2f), dp(12f), dp(4f))
@@ -65,7 +69,13 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
         tabGallery = segButton(getString(R.string.gallery)) { selectTab(1) }
         seg.addView(tabCamera, lp(0, dp(38f), 1f))
         seg.addView(tabGallery, lp(0, dp(38f), 1f))
-        tabs.addView(seg, lp(MATCH, WRAP))
+        if (tv) {
+            // TV remotes usually have no menu key and the action bar overflow is hard to reach
+            tabs.addView(seg, lp(0, WRAP, 1f))
+            val more = pillButton("⋮", pal, false) { openOptionsMenu() }
+            more.contentDescription = getString(R.string.settings)
+            tabs.addView(more, lp(dp(56f), dp(46f)).apply { leftMargin = dp(8f) })
+        } else tabs.addView(seg, lp(MATCH, WRAP))
         root.addView(tabs, lp(MATCH, WRAP))
 
         val content = FrameLayout(this)
@@ -77,7 +87,8 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
         frame.addView(root, FrameLayout.LayoutParams(MATCH, MATCH))
         frame.addView(side, FrameLayout.LayoutParams(MATCH, MATCH))
         setContentView(frame)
-        root.requestFocus()
+        Tv.attachFocusRing(window)
+        if (tv) tabCamera.requestFocus() else root.requestFocus()
 
         tab = savedInstanceState?.getInt("tab", 0) ?: 0
         selectTab(tab)

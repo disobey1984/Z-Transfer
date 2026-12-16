@@ -53,6 +53,8 @@ class GalleryPanel(private val a: Activity, private val pal: Palette, private va
         grid.verticalSpacing = a.dp(3f)
         grid.setPadding(a.dp(3f), 0, a.dp(3f), a.dp(3f))
         grid.clipToPadding = false
+        grid.selector = Tv.gridSelector(a)
+        grid.setDrawSelectorOnTop(true)
         grid.adapter = adapter
         grid.setOnItemClickListener { _, _, pos, _ -> open(pos) }
         box.addView(grid, FrameLayout.LayoutParams(MATCH, MATCH))

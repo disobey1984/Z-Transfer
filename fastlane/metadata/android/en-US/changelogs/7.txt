@@ -1,0 +1,1 @@
+Android TV support: the remote control works everywhere (yellow focus ring, OK selects). Viewer: left/right switch pictures, OK zooms. Video player: OK pauses, left/right jump 10 s. Appears in the TV launcher.

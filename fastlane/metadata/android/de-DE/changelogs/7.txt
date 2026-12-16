@@ -1,0 +1,1 @@
+Android-TV-Unterstützung: Die Fernbedienung funktioniert überall (gelber Fokusrahmen, OK wählt aus). Bildansicht: links/rechts blättern, OK zoomt. Videoplayer: OK pausiert, links/rechts springen 10 s. Erscheint im TV-Startbildschirm.

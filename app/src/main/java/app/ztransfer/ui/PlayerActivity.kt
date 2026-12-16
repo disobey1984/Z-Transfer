@@ -9,6 +9,7 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
@@ -263,6 +264,72 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback {
             wasPlaying = true; play()
         }
         scheduleHide()
+    }
+
+    private var seekTarget = -1
+    private var seekTargetAt = 0L
+
+    /** Jump by [deltaMs]; repeated presses add up even while the previous seek is still running. */
+    private fun seekBy(deltaMs: Int) {
+        val p = mp ?: return
+        if (!prepared || duration <= 0) return
+        val now = System.currentTimeMillis()
+        val from = if (seekTarget >= 0 && now - seekTargetAt < 1500) seekTarget else p.currentPosition
+        val to = (from + deltaMs).coerceIn(0, maxOf(0, duration - 500))
+        seekTarget = to
+        seekTargetAt = now
+        seekTo(to)
+        seek.progress = (to.toLong() * 1000 / duration).toInt()
+        timeText.text = Fmt.duration(to.toLong()) + " / " + Fmt.duration(duration.toLong())
+    }
+
+    /**
+     * Remote control: OK / play-pause = play or pause, left/right = 10 s back/forward,
+     * rewind/fast-forward = 30 s, up/down = show the controls, Back = close.
+     */
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        val down = e.action == KeyEvent.ACTION_DOWN
+        when (e.keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> {
+                if (down && e.repeatCount == 0) {
+                    togglePlay(); setControlsVisible(true)
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PLAY -> {
+                if (down && e.repeatCount == 0 && mp?.isPlaying != true) togglePlay()
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> {
+                if (down && e.repeatCount == 0 && mp?.isPlaying == true) {
+                    togglePlay(); setControlsVisible(true)
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_STOP -> {
+                if (down) finish()
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
+                if (down && e.repeatCount % 4 == 0) {
+                    val step = when (e.keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> -10_000
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> 10_000
+                        KeyEvent.KEYCODE_MEDIA_REWIND -> -30_000
+                        else -> 30_000
+                    }
+                    seekBy(step)
+                    setControlsVisible(true)
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (down) setControlsVisible(true)
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(e)
     }
 
     private fun seekTo(ms: Int) {

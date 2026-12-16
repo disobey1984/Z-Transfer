@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6 (versionCode 7) – 2026-12-16
+
+- **Android TV / remote control:** every button shows a yellow focus ring when it is reached with the arrow keys; OK selects. Grids show the ring around the selected thumbnail. The filter sidebar keeps the focus while it is open.
+- **Viewer:** left/right = previous/next picture, OK = zoom into the middle (videos: play), arrows pan while zoomed, up/down reach the buttons, Back zooms out before closing.
+- **Video player:** OK / play-pause = pause or play, left/right = 10 s back/forward, rewind/fast-forward = 30 s, up/down = show the controls.
+- On TVs an extra ⋮ button next to the tabs opens settings and help (TV remotes rarely have a menu key).
+- The app appears in the Android TV launcher (banner) and no longer requires a touchscreen.
+
 ## 1.5 (versionCode 6) – 2026-12-16
 
 - **11 languages:** English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese (simplified), Korean. The app follows the phone's language; on Android 13+ it can also be chosen in the app settings (and in Android's per-app language settings). Dates and numbers are shown in the local format.
