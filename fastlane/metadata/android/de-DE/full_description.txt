@@ -19,4 +19,4 @@ Z-Transfer überträgt Fotos und Videos per WLAN von der Nikon Z50 II aufs Handy
 
 Die App ist etwa 1 MB groß und nutzt außer der Kotlin-Standardbibliothek keine Bibliotheken. Sie spricht Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Japanisch, Chinesisch und Koreanisch und bietet helles, dunkles und echt schwarzes (OLED) Design.
 
-Entwickelt und getestet mit der Nikon Z50 II; andere Nikon-Z-Kameras mit „Verbinden mit dem Computer“ funktionieren möglicherweise auch. Der Code wurde mit Claude geschrieben, einem KI-Modell von Anthropic. Kein Angebot von Nikon.
+Entwickelt und getestet mit der Nikon Z50 II. Theoretisch sollte die App mit allen Nikon-Z-Kameras funktionieren, weil Nikon bei allen Z-Modellen dieselbe WLAN-Kopplung verwendet – mit anderen Modellen ist das aber noch nicht getestet. Der Code wurde mit Claude geschrieben, einem KI-Modell von Anthropic. Kein Angebot von Nikon.

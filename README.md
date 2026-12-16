@@ -1,6 +1,11 @@
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="128" alt="Z-Transfer app icon">
+</p>
+
 # Z-Transfer
 
-**Wi-Fi transfer and gallery for the Nikon Z50 II on Android.**
+**Wi-Fi transfer and gallery for Nikon Z cameras on Android** – built and tested with the Z50 II, and in theory
+usable with every Nikon Z camera (see [Which cameras?](#which-cameras)).
 Copy photos and videos from the camera to your phone over Wi-Fi and view them in a fast gallery,
 including RAW (NEF), HEIF and MOV videos with their 24-bit PCM sound. No cloud and no account.
 The app never uses mobile data. *(Deutsch: [weiter unten](#deutsch))*
@@ -20,6 +25,16 @@ The app never uses mobile data. *(Deutsch: [weiter unten](#deutsch))*
 - **Languages:** English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese (simplified) and Korean. The app follows the phone's language; on Android 13+ you can also pick one in the app settings.
 - **Light, dark or pure black:** follow the system or choose light/dark; the optional pure-black (OLED) look uses black surfaces with thin outlines instead of gray.
 - **Tiny and private:** about 1 MB, no libraries besides the Kotlin standard library, no ads, no trackers, no analytics, no server.
+
+## Which cameras?
+
+- **Tested:** Nikon Z50 II.
+- **Should work, not tested yet:** all other Nikon Z cameras. According to Nikon's documentation for its
+  Wireless Transmitter Utility, every Z model – from the Z6/Z7 to the Z6III, Zf and ZR – pairs with a computer
+  over Wi-Fi the same way (network profile plus an authentication code shown on the camera). Z-Transfer uses
+  exactly this mode. On older models the entry is called *Setup menu › Connect to PC* instead of
+  *Network menu › Connect to computer*.
+- Tried it with another camera? Please report it in the [issues](../../issues) – whether it works or not.
 
 ## Installation
 
@@ -49,7 +64,7 @@ A camera profile remembers exactly one paired device; if you also use a PC with 
 - **Speed:** in direct mode the Z50 II only offers 2.4 GHz Wi-Fi (channels 1–11); about 3 MB/s were measured.
 - **VPN apps** (e.g. RethinkDNS) can intercept the connection to the camera. Exclude Z-Transfer in your VPN (split tunneling) or pause the VPN; otherwise the app refuses to connect instead of risking a route over mobile data.
 - **Long transfers:** charge the camera or power it via USB-C. The camera's standby timer can end the connection.
-- **Other Nikon Z cameras** with *Connect to computer* use the same protocol and may work, but only the Z50 II has been tested.
+- **Other Nikon Z cameras:** see [Which cameras?](#which-cameras).
 
 ## Permissions
 
@@ -133,10 +148,11 @@ Not affiliated with or endorsed by Nikon. Nikon and Z50 II are trademarks of Nik
 
 ## Deutsch
 
-**Z-Transfer** überträgt Fotos und Videos per WLAN von der Nikon Z50 II aufs Android-Handy und zeigt sie in einer
+**Z-Transfer** überträgt Fotos und Videos per WLAN von Nikon-Z-Kameras aufs Android-Handy und zeigt sie in einer
 eigenen Galerie – auch RAW (NEF), HEIF und MOV-Videos mit 24-Bit-PCM-Ton. Ohne Cloud, ohne Konto, ohne Werbung,
 und nie über mobile Daten. Die App gibt es in 11 Sprachen, mit hellem, dunklem oder echt schwarzem (OLED) Design.
 
+- **Kameras:** entwickelt und getestet mit der Nikon Z50 II. Theoretisch sollte die App mit allen Nikon-Z-Kameras funktionieren, denn laut Nikon koppeln alle Z-Modelle per WLAN auf dieselbe Weise (Profil und Authentifizierungscode). Mit anderen Modellen ist das aber noch nicht getestet. Bei älteren Modellen liegt der Menüpunkt im Systemmenü (englisch *Connect to PC*) statt im Netzwerkmenü. Erfahrungen gerne als [Issue](../../issues) melden.
 - **Installation:** die neueste APK unter [Releases](../../releases/latest) herunterladen und öffnen (Android 10 oder neuer). Updates automatisch über [Obtainium](https://github.com/ImranR98/Obtainium).
 - **Kamera einrichten:** MENU › Netzwerkmenü › *Verbinden mit dem Computer* › *Netzwerkeinstellungen* › *Profil erstellen* › *Direkte Verb. mit dem Computer*. Unter *Verbindungstyp* am besten *Camera Control* wählen. Handy mit dem Kamera-WLAN verbinden, in der App auf **Verbinden** tippen und beim ersten Mal den Code von der Kamera eingeben.
 - **Übertragung:** läuft im Hintergrund weiter, setzt nach Abbrüchen fort und verbindet sich bei WLAN-Aussetzern bis zu etwa vier Minuten lang selbst neu. Gespeichert wird in `DCIM/<Kameramodell>`, z. B. `DCIM/Nikon Z50II`.

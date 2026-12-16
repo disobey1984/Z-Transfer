@@ -19,4 +19,4 @@ Z-Transfer copies photos and videos from the Nikon Z50 II to your phone over Wi-
 
 The app is about 1 MB and uses no libraries besides the Kotlin standard library. It speaks English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese and Korean, and offers light, dark and pure-black (OLED) looks.
 
-Developed and tested with the Nikon Z50 II; other Nikon Z cameras with "Connect to computer" may work. The code was written with Claude, an AI model by Anthropic. Not affiliated with Nikon.
+Developed and tested with the Nikon Z50 II. In theory it should work with every Nikon Z camera, because Nikon uses the same Wi-Fi pairing for all Z models – but other models have not been tested yet. The code was written with Claude, an AI model by Anthropic. Not affiliated with Nikon.
