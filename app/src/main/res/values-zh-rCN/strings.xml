@@ -192,6 +192,19 @@
     <string name="err_no_answer">%1$s 处的相机没有响应。相机上是否已开启“连接至计算机”，手机是否已连接到相机的 Wi-Fi？</string>
     <string name="status_searching_camera">正在网络中查找相机 …</string>
     <string name="err_not_found_network">在此网络中未找到相机。相机上是否已使用此 Wi-Fi 的配置文件开启“连接至计算机”？如需直接连接，请改为连接相机的 Wi-Fi。</string>
+    <string name="cast_action">投放</string>
+    <string name="cast_pick">在电视上显示</string>
+    <string name="cast_searching">正在此 Wi-Fi 中查找 Chromecast 和 Google TV 设备 …</string>
+    <string name="cast_none">未找到 Chromecast 或 Google TV。手机和电视必须连接同一个 Wi-Fi——不能是相机的 Wi-Fi。</string>
+    <string name="cast_needs_wifi">投放只能在 Wi-Fi 网络中使用——绝不使用移动数据。</string>
+    <string name="cast_connecting">正在连接 %1$s …</string>
+    <string name="cast_on">正在 %1$s 上播放</string>
+    <string name="cast_stop">停止</string>
+    <string name="cast_failed">投放失败：%1$s</string>
+    <string name="cast_no_sound">正在电视上无声播放：电视的播放器无法播放 MOV 视频中的 PCM 音频。如需带声音投放，请用 MP4 格式录制。</string>
+    <string name="cast_unsupported">电视无法播放此视频（格式、帧率或分辨率不受支持）。</string>
+    <string name="cast_preparing">正在发送到电视 …</string>
+    <string name="cast_ended">投放已结束。</string>
     <string name="err_timeout">超时 – 相机没有响应。</string>
     <string name="err_closed">相机关闭了连接。</string>
     <string name="err_not_back_after_pairing">配对后无法再连接到相机。请确认相机的 Wi-Fi 已开启，然后重新连接。</string>
@@ -228,5 +241,5 @@
     <plurals name="err_gave_up">
         <item quantity="other">与相机的连接已断开，尝试 %d 次后仍未恢复。已传输的部分会保留，下次将从该处继续传输。</item>
     </plurals>
-    <string name="help_html">&lt;b&gt;1. 准备相机（仅一次）&lt;/b&gt;&lt;br&gt;\nMENU › 网络菜单 › &lt;b&gt;连接至计算机&lt;/b&gt; › &lt;b&gt;网络设置&lt;/b&gt; › &lt;b&gt;创建配置文件&lt;/b&gt;。输入名称（例如“手机”），并选择&lt;b&gt;直接连接至计算机&lt;/b&gt;。相机随后会显示 Wi-Fi 名称（SSID）和密码。&lt;br&gt;\n在&lt;b&gt;连接至计算机 › 连接类型&lt;/b&gt;中，最好选择 &lt;b&gt;Camera Control&lt;/b&gt;。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;2. 连接手机&lt;/b&gt;&lt;br&gt;\n在 Android 的 Wi-Fi 设置中连接相机的 Wi-Fi（确认“无法访问互联网”的提示），或在此处的&lt;i&gt;设置&lt;/i&gt;中输入 SSID 和密码，由应用自动完成。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;3. 配对（仅首次）&lt;/b&gt;&lt;br&gt;\n在应用中点按&lt;b&gt;连接&lt;/b&gt;。相机会显示一个代码，请在应用中输入，然后在相机上按 &lt;b&gt;OK&lt;/b&gt; 确认。相机会短暂重启 Wi-Fi，应用会自动重新连接。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;4. 传输&lt;/b&gt;&lt;br&gt;\n点按文件（或“全部”／“新文件”），然后点按&lt;b&gt;下载&lt;/b&gt;。文件保存在 &lt;i&gt;DCIM/&amp;lt;相机型号&amp;gt;&lt;/i&gt;（例如 DCIM/Nikon Z50II），也会显示在 Google 相册等应用中。中断的传输会在下次继续。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;须知&lt;/b&gt;&lt;br&gt;\n• “连接至智能设备”（SnapBridge）仅供尼康自己的应用使用，只有“连接至计算机”可用。&lt;br&gt;\n• 每个相机配置文件只记住一台已配对的设备。如果您还在电脑上使用 Wireless Transmitter Utility，请为手机单独创建一个配置文件。&lt;br&gt;\n• RAW（NEF）通过内嵌预览以全分辨率显示；如需后期处理，请使用“打开方式”（例如 Lightroom、Snapseed）。&lt;br&gt;\n• 带 24 位 PCM 声音的 MOV 视频由应用自带的音频解码器播放。4K/10 位 H.265 能否流畅播放取决于手机的视频芯片。&lt;br&gt;\n• 长时间传输时，请为相机充电或通过 USB-C 供电；相机的待机功能可能会断开连接。&lt;br&gt;\n• 如果传输过程中连接中断，应用会在约四分钟内自动重新连接，并从同一位置继续。&lt;br&gt;\n• Z-Transfer 只通过 Wi-Fi（相机 Wi-Fi、路由器或手机热点）连接，绝不使用移动数据。如开启了 VPN，必须在 VPN 中排除本应用。&lt;br&gt;\n• 也可以通过家里的 Wi-Fi 连接（例如 Android TV）：在相机上创建第二个配置文件，不选&lt;b&gt;直接连接至计算机&lt;/b&gt;，而是选择路由器的 Wi-Fi，并让相机自动获取 IP 地址。应用设置中的 SSID 和密码保持为空——应用会自行在网络中找到相机。</string>
+    <string name="help_html">&lt;b&gt;1. 准备相机（仅一次）&lt;/b&gt;&lt;br&gt;\nMENU › 网络菜单 › &lt;b&gt;连接至计算机&lt;/b&gt; › &lt;b&gt;网络设置&lt;/b&gt; › &lt;b&gt;创建配置文件&lt;/b&gt;。输入名称（例如“手机”），并选择&lt;b&gt;直接连接至计算机&lt;/b&gt;。相机随后会显示 Wi-Fi 名称（SSID）和密码。&lt;br&gt;\n在&lt;b&gt;连接至计算机 › 连接类型&lt;/b&gt;中，最好选择 &lt;b&gt;Camera Control&lt;/b&gt;。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;2. 连接手机&lt;/b&gt;&lt;br&gt;\n在 Android 的 Wi-Fi 设置中连接相机的 Wi-Fi（确认“无法访问互联网”的提示），或在此处的&lt;i&gt;设置&lt;/i&gt;中输入 SSID 和密码，由应用自动完成。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;3. 配对（仅首次）&lt;/b&gt;&lt;br&gt;\n在应用中点按&lt;b&gt;连接&lt;/b&gt;。相机会显示一个代码，请在应用中输入，然后在相机上按 &lt;b&gt;OK&lt;/b&gt; 确认。相机会短暂重启 Wi-Fi，应用会自动重新连接。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;4. 传输&lt;/b&gt;&lt;br&gt;\n点按文件（或“全部”／“新文件”），然后点按&lt;b&gt;下载&lt;/b&gt;。文件保存在 &lt;i&gt;DCIM/&amp;lt;相机型号&amp;gt;&lt;/i&gt;（例如 DCIM/Nikon Z50II），也会显示在 Google 相册等应用中。中断的传输会在下次继续。&lt;br&gt;&lt;br&gt;\n&lt;b&gt;须知&lt;/b&gt;&lt;br&gt;\n• “连接至智能设备”（SnapBridge）仅供尼康自己的应用使用，只有“连接至计算机”可用。&lt;br&gt;\n• 每个相机配置文件只记住一台已配对的设备。如果您还在电脑上使用 Wireless Transmitter Utility，请为手机单独创建一个配置文件。&lt;br&gt;\n• RAW（NEF）通过内嵌预览以全分辨率显示；如需后期处理，请使用“打开方式”（例如 Lightroom、Snapseed）。&lt;br&gt;\n• 带 24 位 PCM 声音的 MOV 视频由应用自带的音频解码器播放。4K/10 位 H.265 能否流畅播放取决于手机的视频芯片。&lt;br&gt;\n• 长时间传输时，请为相机充电或通过 USB-C 供电；相机的待机功能可能会断开连接。&lt;br&gt;\n• 如果传输过程中连接中断，应用会在约四分钟内自动重新连接，并从同一位置继续。&lt;br&gt;\n• Z-Transfer 只通过 Wi-Fi（相机 Wi-Fi、路由器或手机热点）连接，绝不使用移动数据。如开启了 VPN，必须在 VPN 中排除本应用。&lt;br&gt;\n• 也可以通过家里的 Wi-Fi 连接（例如 Android TV）：在相机上创建第二个配置文件，不选&lt;b&gt;直接连接至计算机&lt;/b&gt;，而是选择路由器的 Wi-Fi，并让相机自动获取 IP 地址。应用设置中的 SSID 和密码保持为空——应用会自行在网络中找到相机。&lt;br&gt;\n• 投放到电视：在图片查看界面点按&lt;b&gt;投放&lt;/b&gt;，选择同一 Wi-Fi 中的 Chromecast 或 Google TV 设备。图片（包括 RAW/HEIF）最高以 4K 显示；视频在电视支持其格式时可以播放——电视播放器不支持 MOV 文件的 PCM 音频，但支持 MP4。</string>
 </resources>

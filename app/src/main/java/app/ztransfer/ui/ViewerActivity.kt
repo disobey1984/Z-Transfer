@@ -24,6 +24,8 @@ import android.widget.Toast
 import app.ztransfer.App
 import app.ztransfer.R
 import app.ztransfer.camera.Kind
+import app.ztransfer.cast.CastController
+import app.ztransfer.cast.CastSession
 import app.ztransfer.local.LocalItem
 import java.util.concurrent.Executors
 
@@ -50,6 +52,15 @@ class ViewerActivity : Activity() {
     private val exec = Executors.newSingleThreadExecutor()
     private var loadToken = 0
     private var pendingDelete: LocalItem? = null
+
+    // ---- streaming to a TV ----
+    private var cast: CastController? = null
+    private val castExec = Executors.newSingleThreadExecutor()
+    private var castToken = 0
+    private lateinit var castBar: LinearLayout
+    private lateinit var castLabel: TextView
+    private lateinit var castPlayPause: TextView
+    private var castPlaying = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,6 +113,25 @@ class ViewerActivity : Activity() {
         actions.addView(action(getString(R.string.share), android.R.drawable.ic_menu_share) { share() }, lp(0, WRAP, 1f))
         actions.addView(action(getString(R.string.open_with), android.R.drawable.ic_menu_view) { openWith() }, lp(0, WRAP, 1f))
         actions.addView(action(getString(R.string.delete), android.R.drawable.ic_menu_delete) { delete() }, lp(0, WRAP, 1f))
+        if (!Tv.isTv(this)) actions.addView(action(getString(R.string.cast_action), R.drawable.ic_cast) { onCastClicked() }, lp(0, WRAP, 1f))
+        // shown while streaming to a TV
+        castBar = hbox()
+        castBar.setPadding(dp(16f), dp(8f), dp(8f), 0)
+        castLabel = label("", 13f, Color.WHITE, bold = true)
+        castBar.addView(castLabel, lp(0, WRAP, 1f))
+        castPlayPause = label("❚❚", 16f, Color.WHITE, bold = true)
+        castPlayPause.gravity = Gravity.CENTER
+        castPlayPause.background = rippleBg(0x00000000, dpf(20f), 0x44FFFFFF)
+        castPlayPause.setOnClickListener { castTogglePlay() }
+        castBar.addView(castPlayPause, lp(dp(44f), dp(40f)))
+        val castStop = label(getString(R.string.cast_stop), 14f, 0xFFFFC400.toInt(), bold = true)
+        castStop.gravity = Gravity.CENTER
+        castStop.setPadding(dp(12f), 0, dp(12f), 0)
+        castStop.background = rippleBg(0x00000000, dpf(20f), 0x44FFFFFF)
+        castStop.setOnClickListener { stopCast(true) }
+        castBar.addView(castStop, lp(WRAP, dp(40f)))
+        castBar.visibility = View.GONE
+        bottomBar.addView(castBar, 0)
         bottomBar.addView(actions)
         root.addView(bottomBar, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
 
@@ -266,6 +296,7 @@ class ViewerActivity : Activity() {
         noteText.visibility = View.GONE
         playBtn.visibility = if (item.isVideo) View.VISIBLE else View.GONE
         photo.zoomEnabled = !item.isVideo
+        if (cast?.isActive == true && !item.isVideo) castCurrent()
         // placeholder: grid thumbnail
         val thumb = app.images.cached(app.images.localKey(item))
         if (thumb != null) {
@@ -331,6 +362,10 @@ class ViewerActivity : Activity() {
 
     private fun playCurrent() {
         val item = current
+        if (cast?.isActive == true) {
+            castCurrent()
+            return
+        }
         startActivity(Intent(this, PlayerActivity::class.java).setData(item.uri).putExtra("name", item.name))
     }
 
@@ -403,6 +438,147 @@ class ViewerActivity : Activity() {
         Toast.makeText(this, getString(R.string.deleted), Toast.LENGTH_SHORT).show()
     }
 
+    // ---------------- streaming to a TV ----------------
+
+    private fun note(text: String) {
+        noteText.text = text
+        noteText.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun onCastClicked() {
+        if (cast?.isActive == true) {
+            stopCast(true)
+            return
+        }
+        val c = cast ?: CastController(this, castListener).also { cast = it }
+        val net = c.wifiNetwork()
+        if (net == null) {
+            Toast.makeText(this, getString(R.string.cast_needs_wifi), Toast.LENGTH_LONG).show()
+            return
+        }
+        val pal = Palette(this)
+        val searching = AlertDialog.Builder(this).setMessage(getString(R.string.cast_searching)).setNegativeButton(android.R.string.cancel, null).create()
+        Themes.style(searching, pal)
+        searching.show()
+        searching.window?.let { Tv.attachFocusRing(it) }
+        castExec.execute {
+            val devices = try {
+                c.discover(net, 3500)
+            } catch (_: Exception) {
+                emptyList()
+            }
+            App.main.post {
+                if (isFinishing || !searching.isShowing) return@post
+                searching.dismiss()
+                val d = if (devices.isEmpty()) {
+                    AlertDialog.Builder(this).setMessage(getString(R.string.cast_none)).setPositiveButton(android.R.string.ok, null).create()
+                } else {
+                    AlertDialog.Builder(this).setTitle(getString(R.string.cast_pick))
+                        .setItems(devices.map { it.name }.toTypedArray()) { _, which -> connectCast(c, devices[which], net) }
+                        .setNegativeButton(android.R.string.cancel, null).create()
+                }
+                Themes.style(d, pal)
+                d.show()
+                d.window?.let { Tv.attachFocusRing(it) }
+            }
+        }
+    }
+
+    private fun connectCast(c: CastController, dev: CastController.Device, net: android.net.Network) {
+        note(getString(R.string.cast_connecting, dev.name))
+        val token = ++castToken
+        castExec.execute {
+            try {
+                c.start(dev, net)
+                App.main.post {
+                    if (isFinishing) return@post
+                    castLabel.text = getString(R.string.cast_on, dev.name)
+                    castBar.visibility = View.VISIBLE
+                    castPlayPause.visibility = View.GONE
+                    if (!barsVisible) toggleBars()
+                    note("")
+                    if (token == castToken) castCurrent()
+                }
+            } catch (e: Exception) {
+                c.dropped()
+                App.main.post { if (!isFinishing) note(getString(R.string.cast_failed, e.message ?: e.javaClass.simpleName)) }
+            }
+        }
+    }
+
+    /** Sends the current picture (or video) to the TV; quick swiping only sends the last one. */
+    private fun castCurrent() {
+        val c = cast ?: return
+        val item = current
+        val token = ++castToken
+        note(getString(R.string.cast_preparing))
+        castPlayPause.visibility = View.GONE
+        castExec.execute {
+            if (token != castToken || !c.isActive) return@execute
+            try {
+                if (item.isVideo) {
+                    val silent = c.playVideo(item)
+                    App.main.post {
+                        if (token != castToken) return@post
+                        castPlaying = true
+                        castPlayPause.text = "❚❚"
+                        castPlayPause.visibility = View.VISIBLE
+                        note(if (silent) getString(R.string.cast_no_sound) else "")
+                    }
+                } else {
+                    c.showImage(item)
+                    App.main.post { if (token == castToken) note("") }
+                }
+            } catch (e: CastSession.CastException) {
+                App.main.post {
+                    if (token == castToken) note(if (item.isVideo) getString(R.string.cast_unsupported) else getString(R.string.cast_failed, e.message ?: ""))
+                }
+            } catch (e: Exception) {
+                App.main.post { if (token == castToken) note(getString(R.string.cast_failed, e.message ?: e.javaClass.simpleName)) }
+            }
+        }
+    }
+
+    private fun castTogglePlay() {
+        val c = cast ?: return
+        val play = !castPlaying
+        castPlaying = play
+        castPlayPause.text = if (play) "❚❚" else "▶"
+        castExec.execute {
+            try {
+                if (play) c.play() else c.pause()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun stopCast(byUser: Boolean) {
+        val c = cast ?: return
+        castToken++
+        castBar.visibility = View.GONE
+        castExec.execute { if (byUser) c.stop() else c.dropped() }
+        if (byUser) note("")
+    }
+
+    private val castListener = object : CastSession.Listener {
+        override fun onMediaStatus(state: String, idleReason: String?, positionSec: Double, durationSec: Double) {
+            App.main.post {
+                if (state == "PLAYING" || state == "PAUSED") {
+                    castPlaying = state == "PLAYING"
+                    castPlayPause.text = if (castPlaying) "❚❚" else "▶"
+                }
+            }
+        }
+
+        override fun onClosed(error: Exception?) {
+            App.main.post {
+                if (isFinishing) return@post
+                stopCast(false)
+                note(getString(R.string.cast_ended))
+            }
+        }
+    }
+
     private fun showInfo() {
         val item = current
         exec.execute {
@@ -461,6 +637,10 @@ class ViewerActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        val c = cast
+        cast = null
+        castExec.execute { c?.stop() }
+        castExec.shutdown()
         loadToken++
         if (::photo.isInitialized) photo.release()
         exec.shutdown()

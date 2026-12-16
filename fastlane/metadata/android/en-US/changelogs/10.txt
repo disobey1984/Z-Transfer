@@ -1,0 +1,1 @@
+Stream to a TV: show pictures and videos on a Chromecast or Google TV in the same Wi-Fi (Cast button in the picture view). No Google libraries needed, never over mobile data.

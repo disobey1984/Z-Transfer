@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs all tests on the JVM - no phone and no camera needed.
-# Needs: kotlinc 1.9.x (KOTLIN_HOME), Java 17, python3 with Pillow + pillow-heif, ffmpeg/ffprobe.
+# Needs: kotlinc 1.9.x (KOTLIN_HOME), Java 17, python3 with Pillow + pillow-heif, ffmpeg/ffprobe, openssl.
 #   KOTLIN_HOME=~/kotlinc test/run_tests.sh
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -12,7 +12,8 @@ mkdir -p "$OUT"
 
 # Only the Android-free parts of the app are compiled for the JVM.
 PURE=("$SRC"/ptp/*.kt "$SRC/media/TiffPreview.kt" "$SRC/media/MovAudio.kt" "$SRC/media/ExifLite.kt"
-      "$SRC/search/SearchQuery.kt" "$SRC/camera/Kinds.kt" "$SRC/camera/RoutePolicy.kt" "$SRC/camera/CameraNames.kt")
+      "$SRC/search/SearchQuery.kt" "$SRC/camera/Kinds.kt" "$SRC/camera/RoutePolicy.kt" "$SRC/camera/CameraNames.kt"
+      "$SRC"/cast/Json.kt "$SRC"/cast/CastProto.kt "$SRC"/cast/CastSession.kt "$SRC"/cast/MediaServer.kt)
 echo "== Kompiliere Tests"
 "$KOTLIN_HOME/bin/kotlinc" -J-Xmx2g -include-runtime -d "$OUT/tests.jar" "${PURE[@]}" "$ROOT"/test/*.kt 2>&1 \
   | grep -v "^warning\|^Picked up" || true
@@ -63,6 +64,15 @@ echo "== Verbindungsabbruch + automatisches Neuverbinden"
 start_cam 25801 "$OUT/cam-25801" nopairing,drop
 start_cam 25802 "$OUT/cam-25802" nopairing,dropforever
 run ReconnectTestKt 25801 "$OUT/cam-25801" 25802
+
+echo "== Streamen auf Chromecast (simulierter Fernseher)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=fake-cast" \
+  -keyout "$OUT/cast.key" -out "$OUT/cast.crt" >/dev/null 2>&1
+: > "$OUT/cast.log"
+python3 "$ROOT/test/fake_receiver.py" 25901 "$OUT/cast.crt" "$OUT/cast.key" "$OUT/cast.log" > "$OUT/receiver.log" 2>&1 &
+PIDS+=($!)
+for _ in $(seq 1 100); do grep -q listening "$OUT/receiver.log" 2>/dev/null && break; sleep 0.1; done
+run CastTestKt 25901 "$OUT/cast.log"
 
 echo
 echo "ALLE TESTS BESTANDEN"

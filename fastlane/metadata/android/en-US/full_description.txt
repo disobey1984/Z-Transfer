@@ -2,6 +2,7 @@ Z-Transfer copies photos and videos from the Nikon Z50 II to your phone over Wi-
 
 <b>Transfer</b>
 <ul>
+<li>Stream pictures and videos to a Chromecast or Google TV in the same Wi-Fi</li>
 <li>PTP/IP in the camera's "Connect to computer" mode: direct connection to the camera, through your home network (router, up to about 9 MB/s on 5 GHz), or with the camera in the phone's hotspot</li>
 <li>One-time pairing with the code shown on the camera</li>
 <li>Transfers continue in the background, resume where they stopped and reconnect automatically when the Wi-Fi drops</li>

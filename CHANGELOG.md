@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8 (versionCode 10) – 2026-12-16
+
+- **Stream to a TV:** *Cast* in the picture view shows the current picture or video on a Chromecast / Google TV in the same Wi-Fi. Own Cast v2 implementation (TLS, protobuf framing, Default Media Receiver) – no Google libraries. Pictures (RAW/HEIF too) are sent as JPEG up to 4K; videos are served with Range support for seeking. If a MOV with PCM sound does not play, it is sent again without its sound track and the app says so.
+- Everything is bound to the Wi-Fi: device search, the connection to the TV and the small web server the TV loads from (only on the Wi-Fi address, random path). Nothing goes over mobile data.
+- New test: Cast session against a simulated receiver (launch, picture, video, fallback, pause/play, heartbeat, Range requests, stop).
+- Not tested on a real Chromecast yet.
+
 ## 1.7 (versionCode 9) – 2026-12-16
 
 - **Connect through the home network:** with the default camera address the app now also looks for the camera in the network the device is already in (mDNS) – camera profile for the router's Wi-Fi instead of the direct connection. Works on phones and on Android TV (Wi-Fi or network cable). If no camera answers, a clear message says so instead of trying 192.168.1.1 through the router.

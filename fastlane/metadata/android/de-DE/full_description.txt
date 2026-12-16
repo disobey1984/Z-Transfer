@@ -2,6 +2,7 @@ Z-Transfer überträgt Fotos und Videos per WLAN von der Nikon Z50 II aufs Handy
 
 <b>Übertragung</b>
 <ul>
+<li>Bilder und Videos auf einen Chromecast oder Google TV im selben WLAN streamen</li>
 <li>PTP/IP im Kameramodus „Verbinden mit dem Computer“: direkt mit der Kamera, über das Heimnetz (Router, auf 5 GHz bis etwa 9 MB/s) oder mit der Kamera im Hotspot des Handys</li>
 <li>Einmalige Kopplung mit dem Code, den die Kamera anzeigt</li>
 <li>Übertragungen laufen im Hintergrund weiter, setzen nach Abbrüchen fort und verbinden sich bei WLAN-Aussetzern selbst neu</li>
