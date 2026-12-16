@@ -1,0 +1,1 @@
+Verbindung übers Heim-WLAN: Die App findet die Kamera selbst im Netzwerk (Kamera-Profil für den Router statt Direktverbindung) – auch auf Android TV. TV: Einstellungen und Anleitung als Knöpfe, Banner mittig.

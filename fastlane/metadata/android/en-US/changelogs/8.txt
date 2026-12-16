@@ -1,0 +1,1 @@
+Android TV: the ⋮ button now opens settings and the guide (it did nothing on many TVs).

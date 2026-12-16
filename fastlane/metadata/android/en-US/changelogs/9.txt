@@ -1,0 +1,1 @@
+Connect through your home Wi-Fi: the app finds the camera in the network by itself (camera profile for the router instead of the direct connection) – also on Android TV. TV: Settings and Guide as buttons, centred launcher banner.

@@ -29,6 +29,7 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
     private lateinit var side: SidePanel
     private var tab = 0
     private var shownPairing: PairingRequest? = null
+    private var isTv = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -53,6 +54,7 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
         val root = vbox()
         root.setBackgroundColor(pal.bg)
         val tv = Tv.isTv(this)
+        isTv = tv
         if (!tv) {
             // take the initial focus so the search fields don't grab it
             root.isFocusable = true
@@ -72,9 +74,11 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
         if (tv) {
             // TV remotes usually have no menu key and the action bar overflow is hard to reach
             tabs.addView(seg, lp(0, WRAP, 1f))
-            val more = pillButton("⋮", pal, false) { openOptionsMenu() }
-            more.contentDescription = getString(R.string.settings)
-            tabs.addView(more, lp(dp(56f), dp(46f)).apply { leftMargin = dp(8f) })
+            // TV: settings and guide as plain buttons – no menu that might not open
+            val settingsBtn = pillButton(getString(R.string.settings), pal, false) { openSettings() }
+            tabs.addView(settingsBtn, lp(WRAP, dp(46f)).apply { leftMargin = dp(10f) })
+            val helpBtn = pillButton(getString(R.string.guide), pal, false) { Dialogs.help(this) }
+            tabs.addView(helpBtn, lp(WRAP, dp(46f)).apply { leftMargin = dp(8f) })
         } else tabs.addView(seg, lp(MATCH, WRAP))
         root.addView(tabs, lp(MATCH, WRAP))
 
@@ -172,7 +176,37 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
         galleryPanel.reload()
     }
 
+    /**
+     * TV: the ⋮ button opens its own list. openOptionsMenu() does nothing on many Android TV
+     * devices because their theme has no action bar.
+     */
+    private fun showTvMenu() {
+        val d = android.app.AlertDialog.Builder(this)
+            .setItems(arrayOf(getString(R.string.settings), getString(R.string.guide))) { _, which ->
+                if (which == 0) openSettings() else Dialogs.help(this)
+            }
+            .create()
+        Themes.style(d, pal)
+        d.show()
+        d.window?.let { Tv.attachFocusRing(it) }
+    }
+
+    private fun openSettings() {
+        Dialogs.settings(this) { restyle -> if (restyle) recreate() else cameraPanel.updateState() }
+    }
+
+    /** TV remotes with a menu key open the same list as the ⋮ button. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (isTv && event.keyCode == android.view.KeyEvent.KEYCODE_MENU) {
+            if (event.action == android.view.KeyEvent.ACTION_UP) showTvMenu()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        // TV: no action-bar overflow (it cannot be opened on many TVs) – the ⋮ button replaces it
+        if (isTv) return false
         menu.add(0, 1, 0, getString(R.string.guide))
         menu.add(0, 2, 1, getString(R.string.settings))
         return true
@@ -181,7 +215,7 @@ class MainActivity : Activity(), CameraController.Listener, DownloadManager.List
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             1 -> Dialogs.help(this)
-            2 -> Dialogs.settings(this) { restyle -> if (restyle) recreate() else cameraPanel.updateState() }
+            2 -> openSettings()
             else -> return super.onOptionsItemSelected(item)
         }
         return true

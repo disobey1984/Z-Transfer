@@ -207,6 +207,27 @@ class WifiLink(private val ctx: Context) {
      * Mobile-data and VPN interfaces never qualify.
      */
     fun localRoute(target: Inet4Address, skipInterface: String? = null): RoutePolicy.Candidate? {
+        val list = candidates() ?: return null
+        val excluded = excludedInterfaces()
+        if (skipInterface != null) excluded.add(skipInterface)
+        return RoutePolicy.pickLocal(list, target, excluded)
+    }
+
+    /**
+     * True when a local network other than mobile data/VPN is up without a Wi-Fi client connection,
+     * typically Ethernet on a TV (or the phone's hotspot).
+     */
+    fun hasLan(): Boolean {
+        val list = candidates() ?: return false
+        val excluded = excludedInterfaces()
+        for (c in list) {
+            if (!c.up || c.loopback || c.name in excluded || RoutePolicy.isExcludedName(c.name)) continue
+            if (c.prefixLength in 8..30) return true
+        }
+        return false
+    }
+
+    private fun candidates(): List<RoutePolicy.Candidate>? {
         val list = ArrayList<RoutePolicy.Candidate>()
         try {
             val all = NetworkInterface.getNetworkInterfaces() ?: return null
@@ -230,9 +251,7 @@ class WifiLink(private val ctx: Context) {
         } catch (_: Exception) {
             return null
         }
-        val excluded = excludedInterfaces()
-        if (skipInterface != null) excluded.add(skipInterface)
-        return RoutePolicy.pickLocal(list, target, excluded)
+        return list
     }
 
     /** True when [target] lies inside one of the subnets of the given Wi-Fi network. */
@@ -257,8 +276,12 @@ class WifiLink(private val ctx: Context) {
 
     class Found(val name: String, val host: String, val port: Int, val apps: String?)
 
-    /** Looks for cameras announcing PTP/IP via mDNS (_ptp._tcp) on the given network. Blocking. */
-    fun discover(net: Network?, timeoutMs: Long): List<Found> {
+    /**
+     * Looks for cameras announcing PTP/IP via mDNS (_ptp._tcp) on the given network (null = the
+     * device's local network, e.g. Ethernet on a TV). Blocking. With [firstOnly] it returns as soon
+     * as one camera answers. Only IPv4 addresses are returned.
+     */
+    fun discover(net: Network?, timeoutMs: Long, firstOnly: Boolean = false, cancelled: () -> Boolean = { false }): List<Found> {
         val nsd = ctx.getSystemService(NsdManager::class.java)
         val services = ArrayList<NsdServiceInfo>()
         val lock = Object()
@@ -283,9 +306,21 @@ class WifiLink(private val ctx: Context) {
             }
         }
         if (!started) nsd.discoverServices("_ptp._tcp", NsdManager.PROTOCOL_DNS_SD, listener)
-        try {
-            Thread.sleep(timeoutMs)
-        } catch (_: InterruptedException) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < end && !cancelled()) {
+            if (firstOnly && synchronized(lock) { services.isNotEmpty() }) {
+                // give a second camera announced at the same moment a short chance, then stop
+                try {
+                    Thread.sleep(150)
+                } catch (_: InterruptedException) {
+                }
+                break
+            }
+            try {
+                Thread.sleep(100)
+            } catch (_: InterruptedException) {
+                break
+            }
         }
         try {
             nsd.stopServiceDiscovery(listener)
@@ -294,17 +329,38 @@ class WifiLink(private val ctx: Context) {
         val found = ArrayList<Found>()
         val copy = synchronized(lock) { ArrayList(services) }
         for (s in copy) {
+            if (cancelled()) break
             val r = resolve(nsd, s) ?: continue
-            @Suppress("DEPRECATION")
-            val addr = r.host?.hostAddress ?: continue
+            val addr = ipv4Of(r) ?: continue
             val apps = try {
                 r.attributes["apps"]?.let { String(it, Charsets.UTF_8) }
             } catch (_: Exception) {
                 null
             }
             found.add(Found(r.serviceName ?: addr, addr, r.port, apps))
+            if (firstOnly) break
         }
         return found
+    }
+
+    /** The IPv4 address of a resolved service (cameras may also announce IPv6 link-local ones). */
+    @Suppress("DEPRECATION")
+    private fun ipv4Of(r: NsdServiceInfo): String? {
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                for (a in r.hostAddresses) if (a is Inet4Address) return a.hostAddress
+            } catch (_: Throwable) {
+            }
+        }
+        val h = r.host
+        return if (h is Inet4Address) h.hostAddress else null
+    }
+
+    /** True when Android has verified Internet access on [net] – a camera's own Wi-Fi never has. */
+    fun hasInternet(net: Network): Boolean = try {
+        cm.getNetworkCapabilities(net)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    } catch (_: Exception) {
+        false
     }
 
     @Suppress("DEPRECATION")

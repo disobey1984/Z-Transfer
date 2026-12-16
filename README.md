@@ -14,7 +14,7 @@ The app never uses mobile data. *(Deutsch: [weiter unten](#deutsch))*
 
 ## Features
 
-- **Transfer over Wi-Fi** with PTP/IP in the camera's *Connect to computer* mode: direct (the camera is the access point), through a router, or with the camera joining the phone's hotspot.
+- **Transfer over Wi-Fi** with PTP/IP in the camera's *Connect to computer* mode: direct (the camera is the access point), through your home network (the app finds the camera there by itself), or with the camera joining the phone's hotspot.
 - **One-time pairing** with the code shown on the camera, just like Nikon's own software.
 - **Robust transfers:** they run in the background, resume where they stopped, and reconnect automatically when the Wi-Fi drops mid-transfer (for up to about four minutes).
 - **Never over mobile data:** sockets are bound to the camera's Wi-Fi network (or to the phone's hotspot interface). If there is no such route, the app does not connect at all.
@@ -24,7 +24,7 @@ The app never uses mobile data. *(Deutsch: [weiter unten](#deutsch))*
 - Files are saved to `DCIM/<camera model>` (e.g. `DCIM/Nikon Z50II`), one folder per camera, so other gallery apps (e.g. Google Photos) see them too.
 - **Languages:** English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Chinese (simplified) and Korean. The app follows the phone's language; on Android 13+ you can also pick one in the app settings.
 - **Light, dark or pure black:** follow the system or choose light/dark; the optional pure-black (OLED) look uses black surfaces with thin outlines instead of gray.
-- **Android TV:** works with the remote control – arrows move a highlighted focus ring, OK selects. In the viewer left/right switch pictures and OK zooms; in the video player OK pauses and left/right jump 10 s. Shows up in the TV launcher.
+- **Android TV:** works with the remote control – arrows move a highlighted focus ring, OK selects. In the viewer left/right switch pictures and OK zooms; in the video player OK pauses and left/right jump 10 s. Shows up in the TV launcher. Easiest setup on a TV: put the camera into your home Wi-Fi (camera profile for the router) – the TV finds it there, whether it uses Wi-Fi or a network cable.
 - **Tiny and private:** about 1 MB, no libraries besides the Kotlin standard library, no ads, no trackers, no analytics, no server.
 
 ## Which cameras?
@@ -56,6 +56,8 @@ SHA-256: D6:A1:E6:1D:A2:8C:8F:B6:91:11:EA:F1:8E:7F:38:FF:FF:59:8A:DE:BF:78:D3:F7
 2. Under **Connect to computer › Connection type**, choose **Camera Control** if possible.
 3. Connect the phone to the camera's Wi-Fi: either in Android's Wi-Fi settings, or enter SSID and password in the app's settings and let the app do it.
 4. Tap **Connect**. The first time, the camera shows a code: enter it in the app and confirm with OK on the camera. The camera restarts its Wi-Fi, and the app reconnects by itself.
+
+**Through your home network instead** (handy for Android TV): create a second profile, choose **Search for Wi-Fi network**, pick your router's Wi-Fi, enter its password and let the camera **obtain** its IP address **automatically**. Leave SSID and password empty in the app – it finds the camera in the network by itself. Pair once as in step 4.
 
 *Connect to smart device* (SnapBridge) cannot be used: Nikon reserves it for its own app.
 A camera profile remembers exactly one paired device; if you also use a PC with Wireless Transmitter Utility, create a separate profile for the phone.
@@ -157,7 +159,7 @@ und nie über mobile Daten. Die App gibt es in 11 Sprachen, mit hellem, dunklem 
 - **Installation:** die neueste APK unter [Releases](../../releases/latest) herunterladen und öffnen (Android 10 oder neuer). Updates automatisch über [Obtainium](https://github.com/ImranR98/Obtainium).
 - **Kamera einrichten:** MENU › Netzwerkmenü › *Verbinden mit dem Computer* › *Netzwerkeinstellungen* › *Profil erstellen* › *Direkte Verb. mit dem Computer*. Unter *Verbindungstyp* am besten *Camera Control* wählen. Handy mit dem Kamera-WLAN verbinden, in der App auf **Verbinden** tippen und beim ersten Mal den Code von der Kamera eingeben.
 - **Übertragung:** läuft im Hintergrund weiter, setzt nach Abbrüchen fort und verbindet sich bei WLAN-Aussetzern bis zu etwa vier Minuten lang selbst neu. Gespeichert wird in `DCIM/<Kameramodell>`, z. B. `DCIM/Nikon Z50II`.
-- **Android TV:** mit der Fernbedienung steuerbar – die Pfeiltasten bewegen einen gelben Fokusrahmen, OK wählt aus. In der Bildansicht blättern links/rechts, OK zoomt; im Videoplayer pausiert OK, links/rechts springen 10 s.
+- **Android TV:** mit der Fernbedienung steuerbar – die Pfeiltasten bewegen einen gelben Fokusrahmen, OK wählt aus. In der Bildansicht blättern links/rechts, OK zoomt; im Videoplayer pausiert OK, links/rechts springen 10 s. Am einfachsten verbindest du die Kamera dafür mit deinem Heim-WLAN (Kamera-Profil für den Router): Der Fernseher findet sie dort von selbst, egal ob er per WLAN oder Kabel im Netz hängt.
 - **VPN:** Ein aktives VPN (z. B. RethinkDNS) muss Z-Transfer ausnehmen, sonst verbindet sich die App bewusst nicht.
 - **Entstehung:** Den Code hat Claude (ein KI-Modell von Anthropic) im Gespräch mit mir geschrieben; ich habe die Versionen mit meiner eigenen Kamera ausprobiert und Fehler zurückgemeldet.
 

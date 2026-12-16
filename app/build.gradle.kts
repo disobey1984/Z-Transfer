@@ -16,8 +16,8 @@ android {
         applicationId = "app.ztransfer"
         minSdk = 29
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 9
+        versionName = "1.7"
     }
 
     // The release key is NOT part of the repository. If signing/keystore.properties exists

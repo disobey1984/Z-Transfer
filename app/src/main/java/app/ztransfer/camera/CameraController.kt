@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.net.Network
 import app.ztransfer.App
 import app.ztransfer.R
+import app.ztransfer.Settings
 import app.ztransfer.media.ExifData
 import app.ztransfer.search.SearchItem
 import app.ztransfer.ptp.CameraLink
@@ -247,7 +248,16 @@ class CameraController(private val app: App) {
      */
     private fun route(w: WifiLink, net: Network?, host: String): CameraLink.Endpoint {
         val literal = RoutePolicy.parseIpv4(host)
+        // With the default address the camera may be in its own Wi-Fi (direct connection) or in the
+        // same home network as this device (camera joined the router, e.g. for a TV stick). In the
+        // home network it is found via mDNS.
+        val auto = host.isBlank() || host == Settings.DEFAULT_HOST
         if (net != null) {
+            if (auto && (literal == null || !w.isOnLink(net, literal) || w.hasInternet(net))) {
+                findCamera(w, net)?.let { found ->
+                    if (w.isOnLink(net, found)) return boundEndpoint(net, found.hostAddress ?: host)
+                }
+            }
             val addr: InetAddress = literal ?: try {
                 // Name lookups go through the Wi-Fi only, never through the mobile network.
                 net.getAllByName(host).firstOrNull { it is Inet4Address }
@@ -257,22 +267,50 @@ class CameraController(private val app: App) {
             if (addr is Inet4Address && !w.isOnLink(net, addr)) {
                 // The camera may hang off the phone's hotspot while the phone is also in another Wi-Fi.
                 w.localRoute(addr, w.interfaceOf(net))?.let { return localEndpoint(w, it, addr) }
+                // Default address, but no camera answered in this network: say so instead of
+                // sending 192.168.1.1 to the router.
+                if (auto) throw LocalizedIOException(app.getString(R.string.err_not_found_network))
             }
-            val bound = net.socketFactory
-            try {
-                bound.createSocket().close()
-            } catch (e: Exception) {
-                // An always-on VPN without bypass forbids binding to the Wi-Fi (EPERM). Normal routing
-                // would hand the traffic to the VPN, which may send it out over mobile data: refuse.
-                vpnBlocked = true
-                throw NoCameraRouteException(NoCameraRouteException.VPN)
-            }
-            return CameraLink.Endpoint(bound, addr.hostAddress ?: host, Ptp.DEFAULT_PORT)
+            return boundEndpoint(net, addr.hostAddress ?: host)
         }
-        // No Wi-Fi client connection, e.g. the camera is in the phone's own hotspot.
+        // No Wi-Fi client connection: the camera is in the phone's own hotspot, or the device (e.g. a
+        // TV on a network cable) and the camera are in the same home network.
         val target = literal ?: throw NoCameraRouteException(NoCameraRouteException.BAD_HOST)
-        val local = w.localRoute(target) ?: throw NoCameraRouteException(NoCameraRouteException.NO_WIFI)
-        return localEndpoint(w, local, target)
+        if (!auto || !w.hasLan()) {
+            val local = w.localRoute(target) ?: throw NoCameraRouteException(NoCameraRouteException.NO_WIFI)
+            return localEndpoint(w, local, target)
+        }
+        // Search first: in a home network 192.168.1.1 may well be the router, not the camera.
+        findCamera(w, null)?.let { found -> w.localRoute(found)?.let { return localEndpoint(w, it, found) } }
+        w.localRoute(target)?.let { return localEndpoint(w, it, target) }
+        throw LocalizedIOException(app.getString(R.string.err_not_found_network))
+    }
+
+    /** Socket bound to the Wi-Fi network – the only kind of route that may go through a router. */
+    private fun boundEndpoint(net: Network, hostText: String): CameraLink.Endpoint {
+        val bound = net.socketFactory
+        try {
+            bound.createSocket().close()
+        } catch (e: Exception) {
+            // An always-on VPN without bypass forbids binding to the Wi-Fi (EPERM). Normal routing
+            // would hand the traffic to the VPN, which may send it out over mobile data: refuse.
+            vpnBlocked = true
+            throw NoCameraRouteException(NoCameraRouteException.VPN)
+        }
+        return CameraLink.Endpoint(bound, hostText, Ptp.DEFAULT_PORT)
+    }
+
+    /** Looks for a camera via mDNS in [net] (null = local network without Wi-Fi, e.g. Ethernet). */
+    private fun findCamera(w: WifiLink, net: Network?): Inet4Address? {
+        setStatus(app.getString(R.string.status_searching_camera))
+        val list = try {
+            w.discover(net, 4000, firstOnly = true) { cancel }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (cancel) throw CancelledException()
+        for (f in list) RoutePolicy.parseIpv4(f.host)?.let { return it }
+        return null
     }
 
     private fun localEndpoint(w: WifiLink, c: RoutePolicy.Candidate, target: Inet4Address): CameraLink.Endpoint {

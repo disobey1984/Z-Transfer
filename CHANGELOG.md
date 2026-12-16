@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7 (versionCode 9) – 2026-12-16
+
+- **Connect through the home network:** with the default camera address the app now also looks for the camera in the network the device is already in (mDNS) – camera profile for the router's Wi-Fi instead of the direct connection. Works on phones and on Android TV (Wi-Fi or network cable). If no camera answers, a clear message says so instead of trying 192.168.1.1 through the router.
+- Android TV: *Settings* and *Guide* are plain buttons next to the tabs (no menu any more); the menu key of a remote opens the same choice. The action-bar overflow is hidden on TVs.
+- Android TV launcher banner: centred.
+
+## 1.6.1 (versionCode 8) – 2026-12-16
+
+- Android TV: the ⋮ button now opens its own list (settings, guide). The system options menu it used before does not open on many TVs.
+
 ## 1.6 (versionCode 7) – 2026-12-16
 
 - **Android TV / remote control:** every button shows a yellow focus ring when it is reached with the arrow keys; OK selects. Grids show the ring around the selected thumbnail. The filter sidebar keeps the focus while it is open.
